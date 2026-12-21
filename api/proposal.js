@@ -17,7 +17,10 @@ export default async function handler(req, res) {
     if (!upstream.ok) return res.status(404).json({ error: 'Not found' });
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    /* Publishing has to show up at once, and the CDN was still serving an
+       edited — or deleted — proposal for up to five minutes. These reads are
+       two small calls on a low-traffic page, so correctness wins over cache. */
+    res.setHeader('Cache-Control', 'no-store');
     return res.send(await upstream.text());
   } catch (err) {
     console.error('proposal read failed', err);
