@@ -1,0 +1,9 @@
+{
+  "name": "eture-tours-catalogue",
+  "private": true,
+  "type": "module",
+  "description": "ETURE Spain Tours catalogue, proposal builder and editor API",
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  }
+}

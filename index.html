@@ -1649,8 +1649,18 @@ if(SLUG){
   const reveal = () => { if(!shown){ shown = true; document.body.classList.remove('resolving'); } };
   /* Never leave the page blank because a request hung. */
   setTimeout(reveal, 3000);
-  fetch(`/proposals/${SLUG}.json`, {cache:'no-cache'})
-    .then(r => r.ok ? r.json() : null)
+  /* The editor panel publishes to Blob, so that is the live source; a file
+     committed under proposals/ still works as a fallback. */
+  const sources = [`/api/proposal?slug=${SLUG}`, `/proposals/${SLUG}.json`];
+  (async () => {
+    for(const url of sources){
+      try {
+        const r = await fetch(url, {cache:'no-cache'});
+        if(r.ok) return await r.json();
+      } catch(e) { /* try the next source */ }
+    }
+    return null;
+  })()
     .then(cfg => {
       if(cfg && cfg.team){
         PROPOSAL = cfg;

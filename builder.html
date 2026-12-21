@@ -93,6 +93,17 @@ input[type=text]:focus{outline:none;border-color:var(--red);background:var(--w);
   border-radius:999px;border:1px solid transparent;background:var(--ow);color:var(--g3);cursor:pointer;}
 .tab.on{background:var(--red-tint);border-color:var(--red);color:var(--red);}
 .pane{display:none;} .pane.on{display:block;}
+.saved{display:flex;flex-direction:column;gap:.4rem;}
+.saved-row{display:flex;align-items:center;gap:.75rem;padding:.6rem .8rem;border-radius:16px;
+  background:var(--ow);transition:background .2s;}
+.saved-row:hover{background:var(--red-tint);}
+.saved-row .nm{font-weight:500;font-size:.875rem;}
+.saved-row .sl{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;color:var(--g2);}
+.saved-row .sp{margin-left:auto;display:flex;gap:.4rem;}
+.linkbtn{font-family:var(--sans);font-size:.75rem;font-weight:500;color:var(--g3);background:none;
+  border:0;cursor:pointer;padding:.3rem .5rem;border-radius:999px;}
+.linkbtn:hover{color:var(--red);}
+.who{margin-left:auto;font-size:.8125rem;color:var(--g2);}
 .addr{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8125rem;
   color:var(--dk);background:var(--ow);border:1px solid transparent;border-radius:14px;padding:.7rem .9rem;}
 </style>
@@ -100,9 +111,29 @@ input[type=text]:focus{outline:none;border-color:var(--red);background:var(--w);
 <body>
 <div class="wrap">
 
+  <div id="gate" hidden>
+    <header>
+      <img src="assets/img/eture-logo.png" alt="ETURE Sports" style="filter:invert(1);">
+      <span class="t">Proposal Builder</span>
+    </header>
+    <div class="card" style="max-width:420px;margin-top:1.5rem;">
+      <h2>Sign in</h2>
+      <p class="hint">For the ETURE tours team.</p>
+      <label class="fld"><span>Name</span>
+        <input type="text" id="liName" autocomplete="username" spellcheck="false"></label>
+      <label class="fld"><span>Password</span>
+        <input type="password" id="liPass" autocomplete="current-password"></label>
+      <button class="btn primary" type="button" id="liGo">Sign in</button>
+      <p class="note" id="liMsg"></p>
+    </div>
+  </div>
+
+  <div id="app" hidden>
   <header>
     <img src="assets/img/eture-logo.png" alt="ETURE Sports" style="filter:invert(1);">
     <span class="t">Proposal Builder</span>
+    <span class="who" id="who"></span>
+    <button class="linkbtn" type="button" id="signOut">Sign out</button>
   </header>
   <p class="lead">Fill this in and you get a copy of the Spain Tours catalogue branded for one client
   &mdash; their name and crest on the cover, their price, their hotels and their route. Everything else
@@ -157,6 +188,12 @@ input[type=text]:focus{outline:none;border-color:var(--red);background:var(--w);
     </div>
   </div>
 
+  <div class="card" id="savedCard" style="margin-top:clamp(16px,2vw,24px);">
+    <h2>Published proposals</h2>
+    <p class="hint">Saved on the platform and live at their address. Click one to edit it.</p>
+    <div id="savedList"><p class="note">Loading…</p></div>
+  </div>
+
   <div class="out">
     <div class="tabs">
       <button type="button" class="tab on" data-tab="file">Published address</button>
@@ -167,12 +204,15 @@ input[type=text]:focus{outline:none;border-color:var(--red);background:var(--w);
       <label class="fld" style="margin-bottom:0"><span>Address once published</span>
         <input type="text" class="addr" id="addr" readonly spellcheck="false"></label>
       <div class="actions">
-        <button class="btn primary" type="button" id="download" disabled>Download file</button>
+        <button class="btn primary" type="button" id="publish" disabled>Publish</button>
+        <a class="btn" id="openAddr" target="_blank" rel="noopener">Open</a>
+        <button class="btn" type="button" id="download" disabled>Download file</button>
         <button class="btn" type="button" id="reset">Start over</button>
+        <span class="meter" id="pubMsg"></span>
       </div>
-      <p class="note">Drop the downloaded file into <code>proposals/</code> in the
-      <code>eturesports/tours</code> repository and commit. The address goes live with the next deploy,
-      and the file stays there to be edited later.</p>
+      <p class="note">Publishing saves it on the platform and the address is live straight away.
+      <em>Download file</em> is the manual route instead: drop it into <code>proposals/</code> in the
+      <code>eturesports/tours</code> repository and commit.</p>
     </div>
 
     <div class="pane" id="pane-link">
@@ -188,6 +228,7 @@ input[type=text]:focus{outline:none;border-color:var(--red);background:var(--w);
     </div>
   </div>
 
+  </div>
 </div>
 
 <script>
@@ -330,6 +371,12 @@ function render(){
     ? `${location.origin.startsWith('http') ? location.origin : 'https://tours.eturesports.com'}/${state.slug}`
     : 'Add a team name to get the address.';
   $('download').disabled = !hasSlug;
+  if($('publish')) $('publish').disabled = !hasSlug;
+  if($('openAddr')){
+    $('openAddr').href = hasSlug ? `/${state.slug}` : '#';
+    $('openAddr').style.pointerEvents = hasSlug ? '' : 'none';
+    $('openAddr').style.opacity = hasSlug ? '' : '.45';
+  }
   $('link').value = url || 'Add a team name to get the link.';
   $('copy').disabled = !ready;
   $('open').href = url || '#';
@@ -373,6 +420,123 @@ $('reset').addEventListener('click', () => {
   $('file').value = ''; $('ph').innerHTML = '<em>No logo</em>'; $('clearLogo').hidden = true;
   render();
 });
+/* ── SIGN IN ────────────────────────────────────────
+   The panel is useless without a session, so the form stays hidden until the
+   server confirms one. Every write is checked again server-side. */
+const api = (url, opts) => fetch(url, { credentials:'same-origin', ...opts });
+
+function showApp(name){
+  $('gate').hidden = true; $('app').hidden = false;
+  $('who').textContent = name ? `Signed in as ${name}` : '';
+  loadSaved();
+}
+function showGate(msg){
+  $('app').hidden = true; $('gate').hidden = false;
+  $('liMsg').textContent = msg || '';
+}
+
+async function signIn(){
+  $('liMsg').textContent = 'Checking…';
+  try {
+    const r = await api('/api/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ name: $('liName').value, password: $('liPass').value })
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) return showGate(d.error || 'Could not sign in.');
+    $('liPass').value = '';
+    showApp(d.name);
+  } catch(e) { showGate('The server did not answer.'); }
+}
+$('liGo').addEventListener('click', signIn);
+['liName','liPass'].forEach(k => $(k).addEventListener('keydown', e => { if(e.key==='Enter') signIn(); }));
+$('signOut').addEventListener('click', async () => {
+  await api('/api/login', { method:'DELETE' }).catch(()=>{});
+  showGate('Signed out.');
+});
+
+(async function start(){
+  try {
+    const r = await api('/api/login');
+    const d = await r.json();
+    d.signedIn ? showApp(d.name) : showGate();
+  } catch(e) {
+    /* Opened from disk, or the API is not deployed: the form still works for
+       the instant link and the downloadable file. */
+    showApp('');
+    $('savedCard').hidden = true;
+    $('publish').title = 'Publishing needs the deployed site.';
+  }
+})();
+
+/* ── SAVED PROPOSALS ────────────────────────────────── */
+async function loadSaved(){
+  const box = $('savedList');
+  try {
+    const r = await api('/api/proposals');
+    if(!r.ok){
+      const d = await r.json().catch(()=>({}));
+      box.innerHTML = `<p class="note">${d.error || 'Could not load the list.'}</p>`;
+      return;
+    }
+    const { items } = await r.json();
+    if(!items.length){ box.innerHTML = '<p class="note">Nothing published yet.</p>'; return; }
+    box.innerHTML = `<div class="saved">${items.map(i => `
+      <div class="saved-row">
+        <span class="nm">${i.team}</span><span class="sl">/${i.slug}</span>
+        <span class="sp">
+          <button class="linkbtn" data-edit="${i.slug}">Edit</button>
+          <button class="linkbtn" data-del="${i.slug}">Delete</button>
+        </span>
+      </div>`).join('')}</div>`;
+  } catch(e) { box.innerHTML = '<p class="note">Could not reach the server.</p>'; }
+}
+
+$('savedList').addEventListener('click', async e => {
+  const edit = e.target.dataset.edit, drop = e.target.dataset.del;
+  if(edit) return loadIntoForm(edit);
+  if(!drop) return;
+  if(!confirm(`Delete the proposal at /${drop}? The address stops working.`)) return;
+  const r = await api(`/api/proposals?slug=${encodeURIComponent(drop)}`, { method:'DELETE' });
+  if(!r.ok){ const d = await r.json().catch(()=>({})); alert(d.error || 'Could not delete it.'); }
+  loadSaved();
+});
+
+async function loadIntoForm(slug){
+  const r = await api(`/api/proposal?slug=${encodeURIComponent(slug)}`);
+  if(!r.ok) return alert('Could not open that proposal.');
+  const cfg = await r.json();
+  Object.assign(state, {
+    team: cfg.team || '', slug, logo: cfg.logo || '', price: cfg.price || '',
+    priceNote: cfg.priceNote || '', cities: cfg.cities || [], hotels: cfg.hotels || [],
+  });
+  slugEdited = true;
+  $('team').value = state.team; $('slug').value = state.slug;
+  $('price').value = state.price; $('priceNote').value = state.priceNote;
+  document.querySelectorAll('.opt input').forEach(i => {
+    i.checked = state[i.dataset.k].includes(i.value);
+  });
+  $('ph').innerHTML = state.logo ? `<img src="${state.logo}" alt="">` : '<em>No logo</em>';
+  $('clearLogo').hidden = !state.logo;
+  render();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+/* ── PUBLISH ────────────────────────────────────────── */
+$('publish').addEventListener('click', async () => {
+  const btn = $('publish'); btn.disabled = true; $('pubMsg').textContent = 'Publishing…';
+  try {
+    const r = await api('/api/proposals', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ slug: state.slug, config: config() })
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok){ $('pubMsg').textContent = d.error || 'Could not publish.'; }
+    else { $('pubMsg').textContent = `Live at /${d.slug}`; loadSaved(); }
+  } catch(e) { $('pubMsg').textContent = 'The server did not answer.'; }
+  btn.disabled = false;
+});
+
 render();
 </script>
 </body>

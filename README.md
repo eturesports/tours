@@ -30,7 +30,50 @@ histórico de experiencias realizadas.
 | | | 21 | How It Works |
 | | | 22 | Contact |
 
-## Propuestas por cliente — `builder.html`
+## El panel — `builder.html`
+
+Se entra en `/builder.html` con nombre y contraseña, se rellena el formulario y se
+pulsa **Publish**: la propuesta queda guardada en la plataforma y su dirección
+—`tours.eturesports.com/minnesota`— está viva al instante. El panel lista lo
+publicado, y desde ahí se edita o se borra.
+
+### Cómo está montado
+
+Sin framework y sin base de datos. Tres funciones en `api/` sobre **Vercel Blob**:
+
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `api/login.js` | público | `POST` entra, `GET` dice si hay sesión, `DELETE` sale |
+| `api/proposals.js` | **solo editores** | lista, guarda y borra propuestas |
+| `api/proposal.js` | público | devuelve una propuesta; lo usa el catálogo |
+
+El índice de propuestas **es** el listado del Blob (`list({prefix:'proposals/'})`),
+así que no hace falta base de datos. El `pathname` es la dirección, por eso se
+guarda con `addRandomSuffix:false`.
+
+### Acceso
+
+Pensado para cinco personas de confianza, no para cuentas de usuario. Cada editor
+tiene su contraseña en la variable `EDITOR_PASSWORDS` con el formato
+`ivan:secreto,carlos:otro`, y al entrar recibe una cookie `HttpOnly` firmada con
+HMAC-SHA256 usando `SESSION_SECRET`. **Cada escritura se vuelve a comprobar en el
+servidor**; la cookie caduca a las 12 horas.
+
+No hay registro de quién editó qué. Si algún día hacen falta cuentas con correo y
+ese historial, el camino es Clerk, y obliga a reescribir el sitio como app de
+Next.js.
+
+### Variables y almacén
+
+- `SESSION_SECRET` — clave HMAC de la cookie (ya creada).
+- `EDITOR_PASSWORDS` — `nombre:contraseña` separados por comas.
+- `BLOB_READ_WRITE_TOKEN` — lo crea solo Vercel al conectar el almacén de Blob al
+  proyecto (Storage → Create → Blob → Connect Project).
+
+Sin almacén conectado, el panel avisa y el catálogo sigue funcionando con los
+ficheros de `proposals/`.
+
+## El constructor sin sesión — `builder.html`
 
 Antes, cada propuesta se montaba duplicando el deck en una carpeta y editándola a
 mano. Ahora se abre **`/builder.html`**, se rellenan cuatro cosas —equipo y escudo,
