@@ -833,9 +833,11 @@ ul.dash li b { font-weight:600; color:var(--w); }
     <img src="Fotos/clemsonwsoccer_1715885910_3369417691313272920_1393573021.jpg" alt="A touring team on the Spanish Mediterranean coast">
   </div>
   <div class="pad" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;">
-    <img src="assets/img/eture-logo.png" alt="ETURE Sports" style="height:clamp(30px,3.6vw,44px);width:auto;object-fit:contain;align-self:flex-start;margin-bottom:clamp(22px,3.4vh,42px);">
-    <p class="kick">Catalogue &middot; Soccer Tours &amp; Pre-Season Camps</p>
-    <h1 class="h-display" style="font-size:clamp(42px,8vw,116px);">ETURE<br><span class="rd">Spain Tours</span></h1>
+    <div id="coverBrand" style="display:flex;align-items:center;gap:clamp(18px,2.4vw,34px);align-self:flex-start;margin-bottom:clamp(22px,3.4vh,42px);">
+      <img src="assets/img/eture-logo.png" alt="ETURE Sports" style="height:clamp(30px,3.6vw,44px);width:auto;object-fit:contain;">
+    </div>
+    <p class="kick" id="coverKick">Catalogue &middot; Soccer Tours &amp; Pre-Season Camps</p>
+    <h1 class="h-display" id="coverTitle" style="font-size:clamp(42px,8vw,116px);">ETURE<br><span class="rd">Spain Tours</span></h1>
     <p class="body" style="max-width:640px;">Fully customised football tours for universities, clubs and academies.
     Competitive fixtures against Spanish opposition, the ETURE FC training base on the Mediterranean
     and a cultural programme built around your group.</p>
@@ -874,9 +876,9 @@ ul.dash li b { font-weight:600; color:var(--w); }
 <section class="slide lt" data-name="Destinations" style="background:var(--ow);">
   <div class="rail lt"><span>Destinations</span></div>
   <div class="pad has-rail" style="height:100%;display:flex;flex-direction:column;justify-content:center;">
-    <p class="kick">Where We Take Teams</p>
-    <h2 class="h-display" style="font-size:clamp(26px,3.8vw,52px);margin-bottom:.2rem;">Destinations</h2>
-    <p class="body small" style="max-width:900px;margin-bottom:clamp(14px,2.2vh,26px);">Every tour is routed along the Mediterranean corridor,
+    <p class="kick" id="destKick">Where We Take Teams</p>
+    <h2 class="h-display" id="destTitle" style="font-size:clamp(26px,3.8vw,52px);margin-bottom:.2rem;">Destinations</h2>
+    <p class="body small" id="destLead" style="max-width:900px;margin-bottom:clamp(14px,2.2vh,26px);">Every tour is routed along the Mediterranean corridor,
     with the ETURE FC training base in Vinar&ograve;s / Pe&ntilde;&iacute;scola at its centre. Cities are combined to fit your dates and your competitive plan.</p>
     <div class="g4" id="destGrid" style="gap:clamp(10px,1.4vw,18px);"></div>
   </div>
@@ -1045,7 +1047,7 @@ ul.dash li b { font-weight:600; color:var(--w); }
   <div class="pad has-rail" style="height:100%;display:flex;flex-direction:column;">
     <p class="kick">Accommodation</p>
     <h2 class="h-display" style="font-size:clamp(24px,3.4vw,46px);margin-bottom:.2rem;">Where You&rsquo;ll <span class="rd">Stay</span></h2>
-    <p class="body small" style="max-width:900px;margin-bottom:.9rem;">A sample of the 4&#9733; and 5&#9733; hotels ETURE works with in Valencia and the Vinar&ograve;s / Pe&ntilde;&iacute;scola area.
+    <p class="body small" id="hotelLead" style="max-width:900px;margin-bottom:.9rem;">A sample of the 4&#9733; and 5&#9733; hotels ETURE works with in Valencia and the Vinar&ograve;s / Pe&ntilde;&iacute;scola area.
     Final selection is confirmed with you once the tour is booked.</p>
     <div class="g4" id="hotelGrid" style="flex:1;min-height:0;gap:clamp(8px,1.1vw,14px);"></div>
   </div>
@@ -1146,9 +1148,9 @@ ul.dash li b { font-weight:600; color:var(--w); }
   <div class="pad has-rail cat-2col" style="height:100%;display:grid;grid-template-columns:2fr 3fr;gap:clamp(24px,4vw,64px);align-items:center;">
     <div>
       <p class="kick dkk">Investment</p>
-      <h2 class="h-display on-lt" style="font-size:clamp(26px,3.8vw,52px);">How Pricing <span class="rd">Works</span></h2>
-      <p class="body lt2" style="margin-top:.6rem;">There is no fixed price list. Every tour is quoted per participant once we know the shape of the trip &mdash;
-      and the quote is broken down line by line, so you can see exactly what each element costs before you commit.</p>
+      <h2 class="h-display on-lt" id="priceTitle" style="font-size:clamp(26px,3.8vw,52px);">How Pricing <span class="rd">Works</span></h2>
+      <div id="priceLead"><p class="body lt2" style="margin-top:.6rem;">There is no fixed price list. Every tour is quoted per participant once we know the shape of the trip &mdash;
+      and the quote is broken down line by line, so you can see exactly what each element costs before you commit.</p></div>
       <p class="lbl" style="color:var(--g2);margin-top:1.4rem;">What drives the price</p>
       <ul class="body lt2 small" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem;">
         <li>&mdash;&ensp;Number of nights in Spain</li>
@@ -1232,8 +1234,9 @@ ul.dash li b { font-weight:600; color:var(--w); }
     <div>
       <p class="kick">ETURE Sports</p>
       <h2 class="h-display" style="font-size:clamp(30px,4.6vw,68px);">Let&rsquo;s Make<br><span class="rd">It Happen</span></h2>
-      <p class="body" style="max-width:520px;margin-top:1rem;">Whether you represent a university, a club or an academy, tell us about your
+      <p class="body" id="contactLead" style="max-width:520px;margin-top:1rem;">Whether you represent a university, a club or an academy, tell us about your
       organisation and let&rsquo;s start planning your football experience in Spain.</p>
+      <div id="clientBlock"></div>
       <div style="margin-top:1.4rem;display:flex;flex-direction:column;gap:.7rem;">
         <div><span class="lbl" style="color:var(--g2);">General</span><p class="h-mid" style="font-size:clamp(16px,1.7vw,22px);"><a href="mailto:hello@eturesports.com" style="color:var(--red-l);text-decoration:none;">hello@eturesports.com</a></p></div>
         <div><span class="lbl" style="color:var(--g2);">Tours</span><p class="h-mid" style="font-size:clamp(16px,1.7vw,22px);"><a href="mailto:ivan@eturesports.com" style="color:var(--red-l);text-decoration:none;">ivan@eturesports.com</a></p></div>
@@ -1316,19 +1319,19 @@ const DESTINATIONS = [
   {city:'El Saler',  note:'Valencia · Parador, beach & golf course'},
 ];
 const HOTELS = [
-  {name:'Parador de El Saler', area:'Valencia', stars:'★★★★★',
+  {id:'saler', name:'Parador de El Saler', area:'Valencia', stars:'★★★★★',
    notes:['Golf course &amp; beach access','15 min from Valencia city'],
    site:'paradores.es', url:'https://paradores.es/es/parador-de-el-saler',
    dir:'Hoteles/saler', imgs:['Parador_El_Saler_66_Exteriores.jpg','Parador_El_Saler_142_Habitaciones_Superior.jpg','Parador_El_Saler_60_Exteriores_terraza.jpg','Parador_el_Saler_-_Valencia_3.jpg','Parador_el_Saler_-_Valencia_8.jpg','gimnasio.jpg']},
-  {name:'Exe Rey Don Jaime', area:'Valencia', stars:'★★★★',
+  {id:'reydonjaime', name:'Exe Rey Don Jaime', area:'Valencia', stars:'★★★★',
    notes:['City-side location','Pool, gym &amp; meeting rooms'],
    site:'eurostarshotels.com', url:'https://www.eurostarshotels.com/exe-rey-don-jaime.html',
    dir:'Hoteles/reydonjaime', imgs:['227.jpg','169.jpg','127.jpg','183.jpg','221.jpg','215.jpg']},
-  {name:'Hotel Castillo de Peñíscola', area:'Peñíscola', stars:'★★★★',
+  {id:'peniscola', name:'Hotel Castillo de Peñíscola', area:'Peñíscola', stars:'★★★★',
    notes:['Sea &amp; castle views','5 min from training facility'],
    site:'hotelcastillodepeniscola.com', url:'https://hotelcastillodepeniscola.com',
    dir:'Hoteles/peniscola', imgs:['448026039.jpg','68afd0c3.jpg.jpg','6af6d709.jpg.jpg','d0e349df.jpg.jpg','escapada-romantica-peniscola-rooftop-pareja-atardecer-castillo.jpg.jpg','vistas_castillo-520x520.jpg.jpg']},
-  {name:'Aparthotel Acuazul', area:'Peñíscola', stars:'★★★★',
+  {id:'acuazul', name:'Aparthotel Acuazul', area:'Peñíscola', stars:'★★★★',
    notes:['Beachfront · pools &amp; spa','Apartments for larger groups'],
    site:'hotelesmediterraneo.com', url:'https://www.hotelesmediterraneo.com/hotel-aparthotel-spa-acuazul/',
    dir:'Hoteles/acuazul', imgs:['fachada-piscinas-exterior-hotel-acuazul-peniscola-vista-aerea.jpg','hotel-acuazul-primera-linea-playa-peniscola.jpg','junior-suite-salon-aparthotel-acuazul-peniscola.jpg','restaurante-acuazul-peniscola-familiar-vistas-playa.jpg','rooftop-bar-hotel-acuazul-peniscola.jpg','terraza-hotel-peniscola-vistas-castillo-mar-mediterraneo.jpg']},
@@ -1369,6 +1372,24 @@ const OPPONENTS = [
   {name:'Vinar&ograve;s CF', note:'Castell&oacute;n'},
   {name:'Cracks',        note:'Academy'},
 ];
+
+/* ── PROPOSAL CONFIG ─────────────────────────────────
+   builder.html encodes a client's details into the link's hash. With no hash
+   this stays null and every section below renders the general catalogue, so
+   the plain URL is still the catalogue it has always been. */
+const PROPOSAL = (function(){
+  const raw = new URLSearchParams(location.hash.slice(1)).get('p');
+  if(!raw) return null;
+  try {
+    const b64 = raw.replace(/-/g,'+').replace(/_/g,'/');
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const cfg = JSON.parse(new TextDecoder().decode(bytes));
+    return (cfg && cfg.team) ? cfg : null;
+  } catch(e) {
+    console.warn('Proposal link could not be read, showing the general catalogue.', e);
+    return null;
+  }
+})();
 
 /* The full list above is the track record; only the showcase tours — the
    university programmes, the MLS club and the national ODP squad — get a
@@ -1456,6 +1477,25 @@ const SHOWCASE = TOURS.filter(t => t.showcase);
 /* ── DESTINATION GRID ───────────────────────────────── */
 (function(){
   const g = document.getElementById('destGrid'); if(!g) return;
+
+  /* A proposal has a decided route, so the grid shows it in order rather than
+     how many tours each city has hosted. */
+  if(PROPOSAL && PROPOSAL.cities && PROPOSAL.cities.length){
+    const known = Object.fromEntries(DESTINATIONS.map(d => [d.city, d.note]));
+    document.getElementById('destTitle').innerHTML = 'Your <span class="rd">Route</span>';
+    document.getElementById('destKick').textContent = 'The Itinerary';
+    g.closest('section').querySelector('.rail span').textContent = 'Your Route';
+    document.getElementById('destLead').textContent =
+      `${PROPOSAL.cities.length} stops along the Mediterranean corridor, with the ETURE FC training base at its centre.`;
+    g.innerHTML = PROPOSAL.cities.map((city,i) => `
+      <div class="dest">
+        <span class="dest-n">${String(i+1).padStart(2,'0')}</span>
+        <p class="dest-c">${city}</p>
+        <p class="body small">${known[city] || ''}</p>
+      </div>`).join('');
+    return;
+  }
+
   const count = city => TOURS.filter(t => t.cities.includes(city)).length;
   g.innerHTML = DESTINATIONS.map(d => `
     <div class="dest">
@@ -1500,7 +1540,17 @@ const SHOWCASE = TOURS.filter(t => t.showcase);
 /* ── HOTEL GRID (crossfading panels) ────────────────── */
 (function(){
   const g = document.getElementById('hotelGrid'); if(!g) return;
-  g.innerHTML = HOTELS.map((h,hi) => `
+  const chosen = PROPOSAL && PROPOSAL.hotels && PROPOSAL.hotels.length;
+  const picked = chosen ? HOTELS.filter(h => PROPOSAL.hotels.includes(h.id)) : HOTELS;
+  if(chosen && picked.length){
+    /* The grid is built for the full four; a shortlist gets its own column
+       count so two hotels do not sit in half an empty row. */
+    g.style.gridTemplateColumns = `repeat(${Math.min(picked.length,4)},1fr)`;
+    document.getElementById('hotelLead').textContent = picked.length === 1
+      ? 'The hotel for your tour, on full board.'
+      : 'The hotels for your tour, on full board.';
+  }
+  g.innerHTML = picked.map((h,hi) => `
     <article style="position:relative;overflow:hidden;border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.35);min-height:0;">
       <div class="hcar" data-hotel="${hi}" style="position:absolute;inset:0;">
         ${h.imgs.map((im,i)=>`<img loading="lazy" class="hslide" src="${h.dir}/${im}" alt="${h.name}"
@@ -1523,6 +1573,52 @@ const SHOWCASE = TOURS.filter(t => t.showcase);
     let i = 0;
     setInterval(()=>{ sl[i].style.opacity='0'; i=(i+1)%sl.length; sl[i].style.opacity='1'; }, 3500 + idx*350);
   });
+})();
+
+/* ── PROPOSAL BRANDING ──────────────────────────────
+   Cover, price and contact are the three places a proposal differs from the
+   catalogue beyond its route and hotels. */
+(function(){
+  if(!PROPOSAL) return;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const team = esc(PROPOSAL.team);
+
+  document.title = `${PROPOSAL.team} \u2014 Spain Tour | ETURE Sports`;
+
+  if(PROPOSAL.logo){
+    document.getElementById('coverBrand').insertAdjacentHTML('beforeend', `
+      <span style="width:1px;height:clamp(54px,7vw,96px);background:rgba(255,255,255,.28);"></span>
+      <img src="${PROPOSAL.logo}" alt="${team}" style="height:clamp(54px,7vw,96px);width:auto;object-fit:contain;">`);
+  }
+  document.getElementById('coverKick').textContent =
+    'Tour Proposal' + (PROPOSAL.cities && PROPOSAL.cities.length ? ' \u00b7 ' + PROPOSAL.cities.join(' \u00b7 ') : '');
+  /* Club names run from "PDA" to "Players Development Academy", so the cover
+     headline steps down a size or two rather than overflowing the slide. */
+  const title = document.getElementById('coverTitle');
+  const n = PROPOSAL.team.length;
+  title.style.fontSize = n <= 14 ? 'clamp(42px,8vw,116px)'
+                       : n <= 24 ? 'clamp(34px,6vw,82px)'
+                       : 'clamp(26px,4.4vw,58px)';
+  title.innerHTML = `${team}<br><span class="rd">Spain Tour</span>`;
+
+  if(PROPOSAL.price){
+    document.getElementById('priceTitle').innerHTML = 'Your <span class="rd">Price</span>';
+    document.getElementById('priceLead').innerHTML = `
+      <p class="lbl" style="color:var(--g2);margin-top:.8rem;">${esc(PROPOSAL.priceNote || 'Per player')}</p>
+      <p class="bignum" style="margin:.1rem 0 .4rem;">${esc(PROPOSAL.price)}</p>
+      <p class="body lt2">Quoted for your group and broken down line by line, so you can see exactly
+      what each element costs before you commit.</p>`;
+  }
+
+  const client = document.getElementById('clientBlock');
+  if(client){
+    client.innerHTML = `
+      <div style="display:flex;align-items:center;gap:1.1rem;margin-top:1.4rem;">
+        ${PROPOSAL.logo ? `<img src="${PROPOSAL.logo}" alt="${team}" style="height:clamp(52px,6vw,78px);width:auto;object-fit:contain;flex:none;">` : ''}
+        <div><span class="lbl" style="color:var(--g2);">Prepared for</span>
+        <p class="h-mid" style="font-size:clamp(16px,1.7vw,22px);">${team}</p></div>
+      </div>`;
+  }
 })();
 
 /* ── NAV / RENDER ENGINE ────────────────────────────── */

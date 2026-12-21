@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Build a client-branded ETURE Spain Tours proposal: team, logo, price, hotels and route.">
+<title>Proposal Builder &mdash; ETURE Spain Tours</title>
+<link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/united-sans/UnitedSans-Heavy.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Geist;font-style:normal;font-weight:100 900;src:url("assets/fonts/Geist-Variable.woff2") format("woff2");font-display:swap;}
+@font-face{font-family:"United Sans";font-weight:700;src:url("assets/fonts/united-sans/UnitedSans-Heavy.woff2") format("woff2");font-display:swap;}
+
+:root{
+  --red:#9F1B20; --red-l:#C0272D; --red-tint:#FBF1F1;
+  --w:#FFFFFF; --ow:#F5F5F7; --paper:#FBFBFD;
+  --dk:#1D1D1F; --g1:#E8E8ED; --g2:#86868B; --g3:#6E6E73;
+  --line:#E8E8ED; --radius:30px;
+  --sans:'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --disp:'United Sans',var(--sans);
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--ow);color:var(--dk);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;line-height:1.6;}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(18px,4vw,40px) 220px;}
+
+header{display:flex;align-items:center;gap:1.1rem;margin-bottom:clamp(22px,4vh,40px);}
+header img{height:34px;width:auto;object-fit:contain;}
+header .t{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:-.025em;
+  font-size:clamp(1.5rem,3.2vw,2.25rem);line-height:1;}
+.lead{color:var(--g3);font-weight:300;font-size:.9375rem;max-width:62ch;margin:0 0 clamp(22px,4vh,38px);}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,24px);align-items:start;}
+@media (max-width:880px){.grid{grid-template-columns:1fr;}}
+
+.card{background:var(--w);border:1px solid var(--line);border-radius:var(--radius);
+  padding:clamp(1.25rem,2.2vw,1.75rem);}
+.card + .card{margin-top:clamp(16px,2vw,24px);}
+.card h2{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:-.02em;
+  font-size:1.125rem;margin:0 0 .25rem;}
+.card .hint{color:var(--g2);font-size:.8125rem;font-weight:300;margin:0 0 1.1rem;}
+
+label.fld{display:block;margin-bottom:1rem;}
+label.fld > span{display:block;font-size:.75rem;font-weight:500;color:var(--g3);margin-bottom:.35rem;}
+input[type=text]{width:100%;font-family:var(--sans);font-size:.9375rem;font-weight:300;color:var(--dk);
+  background:var(--ow);border:1px solid transparent;border-radius:14px;padding:.7rem .9rem;transition:border-color .2s;}
+input[type=text]:focus{outline:none;border-color:var(--red);background:var(--w);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+
+.opts{display:flex;flex-wrap:wrap;gap:.5rem;}
+.opt{position:relative;}
+.opt input{position:absolute;opacity:0;width:0;height:0;}
+.opt span{display:inline-flex;align-items:center;gap:.4rem;font-size:.8125rem;font-weight:500;
+  padding:.5rem 1rem;border-radius:999px;background:var(--ow);border:1px solid transparent;
+  color:var(--dk);cursor:pointer;transition:all .2s;user-select:none;}
+.opt input:checked + span{background:var(--red-tint);border-color:var(--red);color:var(--red);}
+.opt input:focus-visible + span{outline:2px solid var(--red);outline-offset:2px;}
+.opt span small{color:var(--g2);font-weight:300;}
+.opt .ord{display:none;}
+.opt input:checked + span .ord{display:inline;font-weight:700;font-variant-numeric:tabular-nums;}
+.opt input:checked + span small{color:var(--red);}
+
+.drop{display:flex;align-items:center;gap:1rem;padding:1rem;border:1px dashed var(--g1);
+  border-radius:18px;background:var(--ow);transition:border-color .2s,background .2s;}
+.drop.over{border-color:var(--red);background:var(--red-tint);}
+.drop .ph{width:76px;height:76px;flex:none;border-radius:16px;background:var(--w);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.drop .ph img{max-width:80%;max-height:80%;object-fit:contain;}
+.drop .ph em{font-size:.6875rem;color:var(--g2);font-style:normal;}
+.btn{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--sans);font-weight:500;
+  font-size:.8125rem;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--line);
+  background:var(--w);color:var(--dk);cursor:pointer;transition:all .2s;text-decoration:none;}
+.btn:hover{border-color:var(--red);color:var(--red);}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff;}
+.btn.primary:hover{background:var(--red-l);border-color:var(--red-l);color:#fff;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+
+.out{position:sticky;bottom:0;margin-top:clamp(18px,3vh,30px);background:var(--w);
+  border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1.1rem,2vw,1.5rem);
+  box-shadow:0 -4px 30px rgba(0,0,0,.05);}
+.link{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;
+  color:var(--g3);background:var(--ow);border:1px solid transparent;border-radius:14px;
+  padding:.7rem .9rem;resize:vertical;min-height:72px;line-height:1.5;word-break:break-all;}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.9rem;}
+.meter{font-size:.75rem;color:var(--g2);margin-left:auto;}
+.meter.warn{color:var(--red);}
+.note{font-size:.75rem;color:var(--g2);font-weight:300;margin:.9rem 0 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img src="assets/img/eture-logo.png" alt="ETURE Sports" style="filter:invert(1);">
+    <span class="t">Proposal Builder</span>
+  </header>
+  <p class="lead">Fill this in and you get a link to a copy of the Spain Tours catalogue branded for one
+  client &mdash; their name and crest on the cover, their price, their hotels and their route. Nothing is
+  uploaded and nothing is deployed: the whole proposal travels inside the link.</p>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Team</h2>
+        <p class="hint">Goes on the cover and in the contact section.</p>
+        <label class="fld"><span>Team or club name</span>
+          <input type="text" id="team" placeholder="PDA &mdash; Players Development Academy" autocomplete="off"></label>
+        <label class="fld" style="margin-bottom:0"><span>Crest or logo</span></label>
+        <div class="drop" id="drop">
+          <div class="ph" id="ph"><em>No logo</em></div>
+          <div>
+            <button class="btn" type="button" id="pick">Choose file</button>
+            <button class="btn" type="button" id="clearLogo" hidden>Remove</button>
+            <p class="note" style="margin-top:.5rem;">PNG with transparency works best. Dropping a file here
+            works too. It is shrunk until it fits comfortably in the link.</p>
+          </div>
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+
+      <div class="card">
+        <h2>Price</h2>
+        <p class="hint">Replaces the &ldquo;how pricing works&rdquo; explanation with the agreed figure.</p>
+        <div class="row2">
+          <label class="fld" style="margin-bottom:0"><span>Final price</span>
+            <input type="text" id="price" placeholder="&euro;2,400" autocomplete="off"></label>
+          <label class="fld" style="margin-bottom:0"><span>What it covers</span>
+            <input type="text" id="priceNote" placeholder="Per player" autocomplete="off"></label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Route</h2>
+        <p class="hint">Pick the stops in the order the group will visit them.</p>
+        <div class="opts" id="cityOpts"></div>
+      </div>
+
+      <div class="card">
+        <h2>Hotels</h2>
+        <p class="hint">Only the ones you tick are shown in Accommodation.</p>
+        <div class="opts" id="hotelOpts"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="out">
+    <label class="fld" style="margin-bottom:0"><span>Proposal link</span>
+      <textarea class="link" id="link" readonly spellcheck="false"></textarea></label>
+    <div class="actions">
+      <button class="btn primary" type="button" id="copy" disabled>Copy link</button>
+      <a class="btn" id="open" target="_blank" rel="noopener">Open preview</a>
+      <button class="btn" type="button" id="reset">Start over</button>
+      <span class="meter" id="meter"></span>
+    </div>
+    <p class="note">The link opens the normal catalogue with this client's details applied. The plain
+    address, with nothing after the <code>#</code>, is still the general catalogue.</p>
+  </div>
+
+</div>
+
+<script>
+/* The two pickers have to offer exactly what index.html can render, so the
+   lists are kept in step with the DESTINATIONS and HOTELS arrays over there. */
+const CITIES = ['Barcelona','Valencia','Vinaròs','Peñíscola','Madrid','Alicante','El Saler'];
+const HOTELS = [
+  {id:'saler',       name:'Parador de El Saler',       area:'Valencia'},
+  {id:'reydonjaime', name:'Exe Rey Don Jaime',         area:'Valencia'},
+  {id:'peniscola',   name:'Hotel Castillo de Peñíscola',area:'Peñíscola'},
+  {id:'acuazul',     name:'Aparthotel Acuazul',        area:'Peñíscola'},
+];
+
+const $ = id => document.getElementById(id);
+const state = { team:'', logo:'', price:'', priceNote:'', cities:[], hotels:[] };
+
+/* ── option chips ───────────────────────────────────── */
+$('cityOpts').innerHTML = CITIES.map(c => `
+  <label class="opt"><input type="checkbox" value="${c}" data-k="cities"><span><b class="ord"></b>${c}</span></label>`).join('');
+$('hotelOpts').innerHTML = HOTELS.map(h => `
+  <label class="opt"><input type="checkbox" value="${h.id}" data-k="hotels">
+  <span>${h.name} <small>${h.area}</small></span></label>`).join('');
+
+/* Cities are stored in tick order, so the route reads the way it is travelled
+   rather than the order the chips happen to sit in. */
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.k;
+  if(!k) return;
+  const v = e.target.value;
+  if(e.target.checked){ if(!state[k].includes(v)) state[k].push(v); }
+  else state[k] = state[k].filter(x => x !== v);
+  render();
+});
+['team','price','priceNote'].forEach(k => $(k).addEventListener('input', () => { state[k] = $(k).value.trim(); render(); }));
+
+/* ── logo: shrink in a canvas so it fits in a link ────
+   The whole proposal travels in the URL, so the crest gets a byte budget
+   rather than a fixed size: a simple badge stays sharp at 192px, a dense
+   multi-colour one steps down until it fits. */
+const LOGO_STEPS = [192, 160, 128, 104];
+const LOGO_BUDGET = 9000;   /* characters of data URL */
+
+function encodeAt(img, max){
+  const scale = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.width * scale));
+  c.height = Math.max(1, Math.round(img.height * scale));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  /* WebP keeps transparency at a fraction of PNG's size. Browsers that cannot
+     encode it hand back a PNG data URL, which still works, just heavier. */
+  const webp = c.toDataURL('image/webp', 0.85);
+  return webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/png');
+}
+
+function loadLogo(file){
+  if(!file || !file.type.startsWith('image/')) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      let best = null;
+      for(const max of LOGO_STEPS){
+        const out = encodeAt(img, max);
+        if(!best || out.length < best.length) best = out;
+        if(out.length <= LOGO_BUDGET){ best = out; break; }
+      }
+      state.logo = best;
+      $('ph').innerHTML = `<img src="${state.logo}" alt="">`;
+      $('clearLogo').hidden = false;
+      render();
+    };
+    img.onerror = () => alert('That file could not be read as an image.');
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+$('pick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => loadLogo(e.target.files[0]));
+$('clearLogo').addEventListener('click', () => {
+  state.logo = ''; $('file').value = ''; $('ph').innerHTML = '<em>No logo</em>';
+  $('clearLogo').hidden = true; render();
+});
+const drop = $('drop');
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => loadLogo(e.dataTransfer.files[0]));
+
+/* ── link ───────────────────────────────────────────── */
+function encode(cfg){
+  const bytes = new TextEncoder().encode(JSON.stringify(cfg));
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function render(){
+  /* The chips sit in a fixed order, so each ticked city carries its position in
+     the route — otherwise the order you picked is invisible. */
+  document.querySelectorAll('#cityOpts .opt').forEach(opt => {
+    const i = state.cities.indexOf(opt.querySelector('input').value);
+    opt.querySelector('.ord').textContent = i < 0 ? '' : (i + 1) + '. ';
+  });
+
+  const ready = !!state.team;
+  let url = '';
+  if(ready){
+    const cfg = { team: state.team };
+    if(state.logo) cfg.logo = state.logo;
+    if(state.price) cfg.price = state.price;
+    if(state.priceNote) cfg.priceNote = state.priceNote;
+    if(state.cities.length) cfg.cities = state.cities;
+    if(state.hotels.length) cfg.hotels = state.hotels;
+    const base = location.href.replace(/builder\.html.*$/, 'index.html');
+    url = `${base}#p=${encode(cfg)}`;
+  }
+  $('link').value = url || 'Add a team name to get the link.';
+  $('copy').disabled = !ready;
+  $('open').href = url || '#';
+  $('open').style.pointerEvents = ready ? '' : 'none';
+  $('open').style.opacity = ready ? '' : '.45';
+
+  const m = $('meter');
+  if(!ready){ m.textContent = ''; m.classList.remove('warn'); return; }
+  m.textContent = `${url.length.toLocaleString()} characters`;
+  /* Links this long still open fine; the warning is about chat apps that
+     shorten what they display. */
+  const long = url.length > 14000;
+  m.classList.toggle('warn', long);
+  if(long) m.textContent += ' — long; a simpler crest shortens it';
+}
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('link').value); }
+  catch(e) { $('link').select(); document.execCommand('copy'); }
+  const b = $('copy'); const t = b.textContent; b.textContent = 'Copied';
+  setTimeout(() => b.textContent = t, 1400);
+});
+$('reset').addEventListener('click', () => {
+  Object.assign(state, { team:'', logo:'', price:'', priceNote:'', cities:[], hotels:[] });
+  ['team','price','priceNote'].forEach(k => $(k).value = '');
+  document.querySelectorAll('.opt input').forEach(i => i.checked = false);
+  $('file').value = ''; $('ph').innerHTML = '<em>No logo</em>'; $('clearLogo').hidden = true;
+  render();
+});
+render();
+</script>
+</body>
+</html>

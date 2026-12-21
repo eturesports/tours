@@ -30,6 +30,36 @@ histórico de experiencias realizadas.
 | | | 21 | How It Works |
 | | | 22 | Contact |
 
+## Propuestas por cliente — `builder.html`
+
+Antes, cada propuesta se montaba duplicando el deck en una carpeta y editándola a
+mano. Ahora se abre **`/builder.html`**, se rellenan cuatro cosas —equipo y escudo,
+precio final, hoteles y ruta— y sale un enlace. No se sube nada ni se despliega
+nada: la propuesta entera viaja dentro del enlace.
+
+El enlace es el catálogo de siempre con un `#p=<config>` detrás, y ese config es un
+JSON en base64url. `index.html` lo lee al cargar en la constante `PROPOSAL`; **si no
+hay hash, `PROPOSAL` es `null` y todo se dibuja como el catálogo general**, así que
+la dirección limpia sigue sirviendo para lo de siempre.
+
+Qué cambia con una propuesta:
+
+| Sección | Con `PROPOSAL` |
+|---|---|
+| Portada | escudo junto al logo de ETURE, nombre del equipo en el titular y la ruta en el antetítulo |
+| Destinations | pasa a *Your Route*: las paradas elegidas, numeradas en el orden de viaje |
+| Accommodation | solo los hoteles marcados, y la rejilla se ajusta a cuántos son |
+| How Pricing Works | pasa a *Your Price* con la cifra acordada |
+| Contact | bloque «Prepared for» con escudo y nombre |
+
+El escudo se mete en el enlace, así que `builder.html` lo reduce en un canvas hasta
+que cabe: prueba 192, 160, 128 y 104 px y se queda con el primero que baja de 9.000
+caracteres en WebP (PNG si el navegador no sabe codificar WebP). Un escudo normal
+deja el enlace sobre los 9 KB; el contador avisa si se pasa de 14.000.
+
+Las listas de ciudades y hoteles del formulario tienen que seguir a `DESTINATIONS` y
+`HOTELS` de `index.html`: los hoteles se emparejan por el campo `id`.
+
 ## Cómo se edita
 
 Todo el contenido variable vive en cinco arrays al principio del `<script>`:
