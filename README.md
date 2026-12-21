@@ -53,22 +53,37 @@ guarda con `addRandomSuffix:false`.
 
 ### Acceso
 
-Pensado para cinco personas de confianza, no para cuentas de usuario. Cada editor
-tiene su contraseña en la variable `EDITOR_PASSWORDS` con el formato
-`ivan:secreto,carlos:otro`, y al entrar recibe una cookie `HttpOnly` firmada con
-HMAC-SHA256 usando `SESSION_SECRET`. **Cada escritura se vuelve a comprobar en el
-servidor**; la cookie caduca a las 12 horas.
+Se entra con el **Google de Eture**: el dominio del correo es la lista de acceso,
+así que no hay usuarios que dar de alta ni contraseñas que guardar — y por eso
+esto no necesita base de datos.
 
-No hay registro de quién editó qué. Si algún día hacen falta cuentas con correo y
-ese historial, el camino es Clerk, y obliga a reescribir el sitio como app de
-Next.js.
+El flujo es OAuth 2.0 con PKCE: `api/auth/google.js` guarda `state`, `nonce` y el
+verificador en una cookie firmada de 10 minutos y manda a Google;
+`api/auth/callback.js` comprueba el `state`, canjea el código y valida el
+`id_token` —emisor, `aud`, caducidad, `nonce` y correo verificado— antes de
+aceptar a nadie. Solo pasan las direcciones de `ALLOWED_EMAIL_DOMAINS`
+(más las sueltas de `ALLOWED_EMAILS`).
+
+Después recibe la misma cookie `HttpOnly` firmada con HMAC-SHA256 usando
+`SESSION_SECRET`, que caduca a las 12 horas. **Cada escritura se vuelve a
+comprobar en el servidor.**
+
+`EDITOR_PASSWORDS` (`nombre:contraseña` separados por comas) sigue funcionando
+como respaldo, escondido tras un desplegable, por si Google falla.
+
+No hay registro de quién editó qué, aunque la sesión sí sabe quién es.
 
 ### Variables y almacén
 
 - `SESSION_SECRET` — clave HMAC de la cookie (ya creada).
-- `EDITOR_PASSWORDS` — `nombre:contraseña` separados por comas.
-- `BLOB_READ_WRITE_TOKEN` — lo crea solo Vercel al conectar el almacén de Blob al
-  proyecto (Storage → Create → Blob → Connect Project).
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — credenciales OAuth del cliente de
+  Google. Hay que registrar `https://tours.eturesports.com/api/auth/callback`
+  como *Authorized redirect URI*.
+- `ALLOWED_EMAIL_DOMAINS` — `eturesports.com` (ya creada).
+- `OAUTH_REDIRECT_URI` — fija la URI exacta en producción (ya creada).
+- `EDITOR_PASSWORDS` — respaldo opcional, `nombre:contraseña` separados por comas.
+- `BLOB_READ_WRITE_TOKEN` — lo crea Vercel al conectar el almacén de Blob al
+  proyecto, marcando *Add a read-write token env var*.
 
 Sin almacén conectado, el panel avisa y el catálogo sigue funcionando con los
 ficheros de `proposals/`.
