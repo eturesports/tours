@@ -733,6 +733,11 @@ ul.dash li b { font-weight:600; color:var(--w); }
   text-transform:none; font-size:.6875rem; color:var(--g2); }
 @media (max-width:860px){ .opp-grid { grid-template-columns:repeat(2,1fr); } }
 
+/* A named proposal is fetched after first paint, so the deck is held back for
+   that moment rather than showing the generic cover and then swapping it. */
+body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.resolving .nav-btn { opacity:0; }
+.deck { transition:transform .75s cubic-bezier(.77,0,.175,1), opacity .25s ease; }
+
 /* ---------- Sample itinerary ---------- */
 /* Nine rows share whatever height the slide has left, so they must be allowed
    to shrink — plain 1fr floors each row at its content height and overflows. */
@@ -1377,7 +1382,7 @@ const OPPONENTS = [
    builder.html encodes a client's details into the link's hash. With no hash
    this stays null and every section below renders the general catalogue, so
    the plain URL is still the catalogue it has always been. */
-const PROPOSAL = (function(){
+let PROPOSAL = (function(){
   const raw = new URLSearchParams(location.hash.slice(1)).get('p');
   if(!raw) return null;
   try {
@@ -1389,6 +1394,15 @@ const PROPOSAL = (function(){
     console.warn('Proposal link could not be read, showing the general catalogue.', e);
     return null;
   }
+})();
+
+/* A named proposal lives at its own path — /minnesota — which Vercel rewrites
+   to this page. The last path segment is the slug; anything with a dot in it is
+   a real file (index.html, builder.html) and not a client. */
+const SLUG = (function(){
+  if(PROPOSAL) return null;                    /* an explicit link wins */
+  const last = location.pathname.split('/').filter(Boolean).pop() || '';
+  return /^[a-z0-9][a-z0-9-]*$/i.test(last) ? last.toLowerCase() : null;
 })();
 
 /* The full list above is the track record; only the showcase tours — the
@@ -1475,7 +1489,7 @@ const SHOWCASE = TOURS.filter(t => t.showcase);
 })();
 
 /* ── DESTINATION GRID ───────────────────────────────── */
-(function(){
+function buildDestinations(){
   const g = document.getElementById('destGrid'); if(!g) return;
 
   /* A proposal has a decided route, so the grid shows it in order rather than
@@ -1509,7 +1523,8 @@ const SHOWCASE = TOURS.filter(t => t.showcase);
       <p class="dest-c">Your Route</p>
       <p class="body small">Any combination of the above, or a city we have not been to yet &mdash; routes are built to your dates.</p>
     </div>`;
-})();
+}
+buildDestinations();
 
 /* ── SAMPLE ITINERARY ───────────────────────────────── */
 (function(){
@@ -1538,7 +1553,7 @@ const SHOWCASE = TOURS.filter(t => t.showcase);
 })();
 
 /* ── HOTEL GRID (crossfading panels) ────────────────── */
-(function(){
+function buildHotels(){
   const g = document.getElementById('hotelGrid'); if(!g) return;
   const chosen = PROPOSAL && PROPOSAL.hotels && PROPOSAL.hotels.length;
   const picked = chosen ? HOTELS.filter(h => PROPOSAL.hotels.includes(h.id)) : HOTELS;
@@ -1573,12 +1588,13 @@ const SHOWCASE = TOURS.filter(t => t.showcase);
     let i = 0;
     setInterval(()=>{ sl[i].style.opacity='0'; i=(i+1)%sl.length; sl[i].style.opacity='1'; }, 3500 + idx*350);
   });
-})();
+}
+buildHotels();
 
 /* ── PROPOSAL BRANDING ──────────────────────────────
    Cover, price and contact are the three places a proposal differs from the
    catalogue beyond its route and hotels. */
-(function(){
+function applyBranding(){
   if(!PROPOSAL) return;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const team = esc(PROPOSAL.team);
@@ -1619,7 +1635,31 @@ const SHOWCASE = TOURS.filter(t => t.showcase);
         <p class="h-mid" style="font-size:clamp(16px,1.7vw,22px);">${team}</p></div>
       </div>`;
   }
-})();
+}
+applyBranding();
+
+/* ── NAMED PROPOSALS ────────────────────────────────
+   /minnesota is rewritten to this page, and the slug names a stored config.
+   The catalogue has already rendered by now, so the three proposal-aware
+   builders just run again once it arrives; the deck stays hidden until then
+   so the client never sees the generic cover flash past. */
+if(SLUG){
+  document.body.classList.add('resolving');
+  let shown = false;
+  const reveal = () => { if(!shown){ shown = true; document.body.classList.remove('resolving'); } };
+  /* Never leave the page blank because a request hung. */
+  setTimeout(reveal, 3000);
+  fetch(`/proposals/${SLUG}.json`, {cache:'no-cache'})
+    .then(r => r.ok ? r.json() : null)
+    .then(cfg => {
+      if(cfg && cfg.team){
+        PROPOSAL = cfg;
+        buildDestinations(); buildHotels(); applyBranding();
+      }
+    })
+    .catch(e => console.warn('No stored proposal for this address; showing the catalogue.', e))
+    .finally(reveal);
+}
 
 /* ── NAV / RENDER ENGINE ────────────────────────────── */
 const deck=document.getElementById('deck'), prevBtn=document.getElementById('prevBtn'), nextBtn=document.getElementById('nextBtn'),

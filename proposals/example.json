@@ -1,0 +1,7 @@
+{
+  "team": "Example University",
+  "price": "€2,400",
+  "priceNote": "Per player · 8 nights",
+  "cities": ["Barcelona", "Vinaròs", "Valencia"],
+  "hotels": ["peniscola", "reydonjaime"]
+}

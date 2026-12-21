@@ -37,10 +37,26 @@ mano. Ahora se abre **`/builder.html`**, se rellenan cuatro cosas —equipo y es
 precio final, hoteles y ruta— y sale un enlace. No se sube nada ni se despliega
 nada: la propuesta entera viaja dentro del enlace.
 
-El enlace es el catálogo de siempre con un `#p=<config>` detrás, y ese config es un
-JSON en base64url. `index.html` lo lee al cargar en la constante `PROPOSAL`; **si no
-hay hash, `PROPOSAL` es `null` y todo se dibuja como el catálogo general**, así que
-la dirección limpia sigue sirviendo para lo de siempre.
+Hay dos formas de entregarla, y el constructor da las dos:
+
+**Dirección publicada** — `tours.eturesports.com/minnesota`. Se descarga el fichero
+que genera el formulario, se deja en `proposals/` y se hace commit. Es la que se
+manda a un cliente: corta, se puede decir por teléfono y queda guardada para
+editarla más adelante. Cuesta un commit por propuesta.
+
+**Enlace instantáneo** — el catálogo de siempre con un `#p=<config>` detrás. No se
+publica nada, la propuesta entera viaja dentro del enlace, así que sirve para
+mandar un presupuesto en el momento sin tocar el repo. A cambio es un enlace largo.
+
+`index.html` resuelve primero el `#p=`, y si no lo hay, el último tramo de la ruta:
+`/minnesota` busca `proposals/minnesota.json`. **Sin ninguno de los dos, `PROPOSAL`
+es `null` y todo se dibuja como el catálogo general**, así que la dirección limpia
+sigue sirviendo para lo de siempre, y una dirección que no existe cae en el catálogo
+en vez de romperse.
+
+El `vercel.json` manda cualquier ruta de un solo tramo sin punto a `index.html`. Las
+reglas `rewrites` se aplican **después** del sistema de ficheros, así que
+`/builder.html`, `/Fotos/…` y `/proposals/…` se siguen sirviendo tal cual.
 
 Qué cambia con una propuesta:
 
