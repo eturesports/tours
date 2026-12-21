@@ -474,6 +474,13 @@ async function loadSaved(){
   const box = $('savedList');
   try {
     const r = await api('/api/proposals');
+    if(r.status === 503){
+      box.innerHTML = `<p class="note"><b>Publishing is not switched on yet.</b> In Vercel, open the
+        <code>tours</code> project, go to Storage, create a Blob store and connect it to the project.
+        Everything else below already works: the instant link, and the downloadable file.</p>`;
+      $('publish').title = 'Connect a Blob store in Vercel to publish.';
+      return;
+    }
     if(!r.ok){
       const d = await r.json().catch(()=>({}));
       box.innerHTML = `<p class="note">${d.error || 'Could not load the list.'}</p>`;
