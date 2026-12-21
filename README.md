@@ -4,38 +4,43 @@ Catálogo general de tours de ETURE Sports. Deck horizontal de 25 secciones en u
 único `index.html` sin dependencias ni build: se abre tal cual, o se sirve como
 estático desde cualquier hosting.
 
-Está construido sobre el sistema de diseño del deck de [`eturesports/PDA`](https://github.com/eturesports/PDA)
-(paleta, tipografías, rail lateral, HUD, navegación, carruseles), pero con el
-contenido generalizado: donde el de PDA es una propuesta cerrada para un cliente
-—fechas, plantilla, precio—, este describe la oferta completa y el histórico de
-experiencias realizadas.
+Hereda la arquitectura del deck de [`eturesports/PDA`](https://github.com/eturesports/PDA)
+(rail lateral, HUD, navegación, carruseles) y el **sistema visual de
+[msoc.eturesports.com](https://msoc.eturesports.com) y eturesports.com**: lienzo
+casi blanco, tinta casi negra, rojo de marca puntual, esquinas de 30 px y las
+tipografías Geist (texto) + United Sans (display), servidas desde `assets/fonts/`.
+
+El contenido está generalizado: donde el de PDA es una propuesta cerrada para un
+cliente —fechas, plantilla, precio—, este describe la oferta completa y el
+histórico de experiencias realizadas.
 
 ## Estructura del deck
 
 | # | Sección | # | Sección |
 |---|---|---|---|
-| 01 | Portada | 14 | Sample Itinerary |
-| 02 | ETURE Spain Tours — qué hacemos | 15 | Football Program |
-| 03 | Destinations | 16 | Friendly Opponents |
-| 04 | Teams We Have Hosted | 17 | ETURE Soccer Fields |
-| 05 | Previous Experiences (collage) | 18 | Training Facilities |
-| 06–13 | Una sección por tour realizado | 19 | Accommodation |
-| | (St. Louis City SC, ODP USYS, Creighton, | 20 | Cultural Program |
-| | Clemson, Mustang, Clarkson, Bayside, | 21 | Services |
-| | San Francisco Glens) | 22 | Tour Formats |
-| | | 23 | How Pricing Works |
-| | | 24 | Payment & Cancellation |
-| | | 25 | How It Works |
-| | | 26 | Contact |
+| 01 | Portada | 12 | Friendly Opponents |
+| 02 | ETURE Spain Tours — qué hacemos | 13 | ETURE Soccer Fields |
+| 03 | Destinations | 14 | Training Facilities |
+| 04 | Teams We Have Hosted (los 8) | 15 | Accommodation |
+| 05 | Previous Experiences (collage) | 16 | Cultural Program |
+| 06–10 | Una sección por tour destacado | 17 | Services |
+| | (St. Louis City SC, ODP USYS, | 18 | Tour Formats |
+| | Creighton, Clemson, Clarkson) | 19 | How Pricing Works |
+| 11 | Sample Itinerary | 20 | Payment & Cancellation |
+| | | 21 | How It Works |
+| | | 22 | Contact |
 
 ## Cómo se edita
 
 Todo el contenido variable vive en cinco arrays al principio del `<script>`:
 
-- **`TOURS`** — los tours realizados. Cada entrada genera **a la vez** su tarjeta
-  en *Teams We Have Hosted*, sus dos fotos del collage de *Previous Experiences*,
-  su sección de galería propia y su recuento en *Destinations*. Añadir un tour =
-  añadir un objeto al array y su carpeta en `Tours/<slug>/`.
+- **`TOURS`** — los tours realizados. Cada entrada genera su tarjeta en *Teams We
+  Have Hosted* y su recuento en *Destinations*. Añadir un tour = añadir un objeto
+  al array y su carpeta en `Tours/<slug>/`.
+  Las que llevan `showcase:true` —programas universitarios, clubes MLS y
+  selecciones ODP— son además las únicas que aparecen en fotos: tienen sección de
+  galería propia y columna en el collage. Para destacar otro tour basta con
+  añadirle la bandera.
 - **`DESTINATIONS`** — las ciudades. El número de tours de cada una se cuenta solo
   a partir de `TOURS`, no se escribe a mano.
 - **`HOTELS`** — los hoteles de muestra.
@@ -52,10 +57,10 @@ reordenar o añadir secciones no obliga a tocar el motor de navegación.
 
 ## Rendimiento
 
-Hay ocho galerías en la página. Cada carrusel monta sus imágenes solo cuando su
+Hay cinco galerías en la página. Cada carrusel monta sus imágenes solo cuando su
 sección entra en la ventana de navegación (`updateFar` → `ensureCarousel`), y las
-secciones lejanas se saltan con `content-visibility`. Sin eso, las ~150 fotos se
-cargarían de golpe al abrir.
+secciones lejanas se saltan con `content-visibility`. Sin eso, el centenar largo
+de fotos se cargaría de golpe al abrir.
 
 ## Origen del material
 
@@ -64,3 +69,4 @@ cargarían de golpe al abrir.
   **escudos** (`Escudos/`), **campos** (`assets/img/`), **vídeos**: repo `eturesports/PDA`.
 - **Datos de cada tour** (ciudades, fechas): página `eturesports.com/tours`.
 - **Itinerario modelo**: `itinerario_tour.xlsx`, traducido al inglés del deck.
+- **Tipografías** (`assets/fonts/`): las mismas que sirve msoc.eturesports.com.
