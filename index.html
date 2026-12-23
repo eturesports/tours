@@ -1323,17 +1323,29 @@ const TOURS = [
    photos:['Tours/san-francisco-glens/01.jpg','Tours/san-francisco-glens/02.jpg','Tours/san-francisco-glens/03.jpg','Tours/san-francisco-glens/04.jpg','Tours/san-francisco-glens/05.jpg','Tours/san-francisco-glens/06.jpg','Tours/san-francisco-glens/07.jpg','Tours/san-francisco-glens/08.jpg','Tours/san-francisco-glens/09.jpg','Tours/san-francisco-glens/10.jpg','Tours/san-francisco-glens/11.jpg','Tours/san-francisco-glens/12.jpg','Tours/san-francisco-glens/13.jpg']},
 ];
 
-/* Where the football is played. One photograph each for now; the panel pages
-   through however many a field has, so more simply drop into photos. */
+/* Where the football is played. The photographs are ETURE's own, from the
+   facilities pages of eturesports.com; the field each one shows is either named
+   in its source path or legible in the photograph. The panel pages through
+   however many a field has, so more simply drop into photos. */
 const FIELDS = [
-  { name:'ETURE FC Sant Jordi Stadium', kind:'Stadium',        sub:'Natural grass',
-    photos:['assets/img/sant-jordi-stadium.jpg'] },
-  { name:'Vinar\u00f2s CF Stadium',      kind:'Stadium',        sub:'Turf field',
-    photos:['assets/img/training-field-stands.jpg'] },
+  { name:'ETURE FC Sant Jordi Stadium', kind:'Stadium', sub:'Natural grass \u00b7 ETURE FC home ground',
+    photos:['assets/img/sant-jordi-stadium.jpg',
+            'assets/img/fields/sant-jordi-aerial-2.jpg',
+            'assets/img/fields/sant-jordi-play.jpg',
+            'assets/img/fields/sant-jordi-stand.jpg',
+            'assets/img/fields/sant-jordi-wide.jpg'] },
+  { name:'Vinar\u00f2s CF Stadium', kind:'Stadium', sub:'Turf field',
+    photos:['assets/img/fields/vinaros-aerial.jpg',
+            'assets/img/training-field-stands.jpg',
+            'assets/img/fields/vinaros-play.jpg'] },
   { name:'La Jana Grass Training Field', kind:'Training field', sub:'Natural grass',
-    photos:['assets/img/la-jana-field.jpg'] },
-  { name:'Canet Field',                  kind:'Training field', sub:'Natural grass',
-    photos:['assets/img/canet-field.jpg'] },
+    photos:['assets/img/la-jana-field.jpg',
+            'assets/img/fields/la-jana-aerial-2.jpg',
+            'assets/img/fields/la-jana-play.jpg'] },
+  { name:'Canet Field', kind:'Training field', sub:'Natural grass',
+    photos:['assets/img/canet-field.jpg',
+            'assets/img/fields/canet-aerial-2.jpg',
+            'assets/img/fields/canet-play.jpg'] },
 ];
 
 const DESTINATIONS = [

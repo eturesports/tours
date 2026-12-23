@@ -39,9 +39,14 @@ un clic. En móvil la rejilla y el panel se apilan.
 **ETURE Soccer Fields** usa ese mismo formato para los campos: rejilla 2×2 con
 los dos estadios y los dos campos de entrenamiento, y el elegido a tamaño grande
 al lado. Las dos diapositivas comparten el mismo motor (`PICKERS`, `pickShow`),
-así que lo que se arregle en una vale para la otra. Hoy cada campo tiene una sola
-foto, y por eso su panel sale sin flechas, sin contador y sin tira de miniaturas;
-en cuanto se añadan más fotos al array `FIELDS` aparecen solas.
+así que lo que se arregle en una vale para la otra.
+
+Las fotos de los campos están en `assets/img/fields/` y salen de las páginas de
+instalaciones de eturesports.com —aéreas y de partido—, más las que ya había en
+`assets/img/`. Sant Jordi tiene cinco; Vinaròs, La Jana y Canet, tres cada uno.
+Para añadir más, basta con meter la ruta en el array `FIELDS` del campo que sea:
+las flechas, el contador y la tira de miniaturas se ajustan solos (y desaparecen
+si un campo se queda con una sola foto).
 
 Del mismo deck vienen otros dos detalles de diseño: las listas llevan una raya
 roja fuera del texto en lugar de una raya gris dentro (clases `ul.dash` y
