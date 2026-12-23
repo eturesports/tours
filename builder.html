@@ -16,20 +16,23 @@
   --red:#9F1B20; --red-l:#C0272D; --red-tint:#FBF1F1;
   --w:#FFFFFF; --ow:#F5F5F7; --paper:#FBFBFD;
   --dk:#1D1D1F; --g1:#E8E8ED; --g2:#86868B; --g3:#6E6E73;
-  --line:#E8E8ED; --radius:30px;
+  --ok:#1C7C45; --line:#E8E8ED; --radius:30px;
   --sans:'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --disp:'United Sans',var(--sans);
 }
 *,*::before,*::after{box-sizing:border-box;}
+/* A class that sets display beats the browser's own rule for [hidden], and this
+   sheet gives display to buttons, bars and rows that are hidden from script. */
+[hidden]{display:none !important;}
 body{margin:0;background:var(--ow);color:var(--dk);font-family:var(--sans);
   -webkit-font-smoothing:antialiased;line-height:1.6;}
-.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(18px,4vw,40px) 220px;}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(18px,4vw,40px) 240px;}
 
-header{display:flex;align-items:center;gap:1.1rem;margin-bottom:clamp(22px,4vh,40px);}
+header{display:flex;align-items:center;gap:1.1rem;margin-bottom:clamp(18px,3vh,28px);}
 header img{height:34px;width:auto;object-fit:contain;}
 header .t{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:-.025em;
   font-size:clamp(1.5rem,3.2vw,2.25rem);line-height:1;}
-.lead{color:var(--g3);font-weight:300;font-size:.9375rem;max-width:62ch;margin:0 0 clamp(22px,4vh,38px);}
+.lead{color:var(--g3);font-weight:300;font-size:.9375rem;max-width:62ch;margin:0 0 clamp(18px,3vh,28px);}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2vw,24px);align-items:start;}
 @media (max-width:880px){.grid{grid-template-columns:1fr;}}
@@ -43,16 +46,20 @@ header .t{font-family:var(--disp);font-weight:700;text-transform:uppercase;lette
 
 label.fld{display:block;margin-bottom:1rem;}
 label.fld > span{display:block;font-size:.75rem;font-weight:500;color:var(--g3);margin-bottom:.35rem;}
-input[type=text],input[type=number],input[type=date]{width:100%;font-family:var(--sans);font-size:.9375rem;
+input[type=text],input[type=number],input[type=date],input[type=password],textarea.ta{
+  width:100%;font-family:var(--sans);font-size:.9375rem;
   font-weight:300;color:var(--dk);background:var(--ow);border:1px solid transparent;border-radius:14px;
   padding:.7rem .9rem;transition:border-color .2s;-webkit-appearance:none;appearance:none;}
-input[type=text]:focus,input[type=number]:focus,input[type=date]:focus{outline:none;border-color:var(--red);background:var(--w);}
+input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,
+input[type=password]:focus,textarea.ta:focus{outline:none;border-color:var(--red);background:var(--w);}
+textarea.ta{resize:vertical;min-height:88px;line-height:1.55;}
 /* Safari gives date fields an inner height of their own and iOS a centred value. */
 input[type=date]{min-height:2.75rem;line-height:1.3;text-align:left;}
 input[type=date]::-webkit-date-and-time-value{text-align:left;}
 input[type=date]::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer;}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
 .rowN{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:.75rem;margin-top:.75rem;}
+@media (max-width:520px){.row2{grid-template-columns:1fr;}}
 
 .opts{display:flex;flex-wrap:wrap;gap:.5rem;}
 .opt{position:relative;}
@@ -74,17 +81,59 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer;}
   border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;}
 .drop .ph img{max-width:80%;max-height:80%;object-fit:contain;}
 .drop .ph em{font-size:.6875rem;color:var(--g2);font-style:normal;}
+/* The cover is judged by how it crops, so its well is the shape of the slide. */
+.drop.wide .ph{width:188px;height:106px;border-radius:14px;}
+.drop.wide .ph img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:cover;}
+@media (max-width:520px){.drop{flex-direction:column;align-items:flex-start;}.drop.wide .ph{width:100%;height:150px;}}
+
 .btn{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--sans);font-weight:500;
   font-size:.8125rem;padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--line);
   background:var(--w);color:var(--dk);cursor:pointer;transition:all .2s;text-decoration:none;}
 .btn:hover{border-color:var(--red);color:var(--red);}
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff;}
 .btn.primary:hover{background:var(--red-l);border-color:var(--red-l);color:#fff;}
-.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn.danger:hover{border-color:var(--red);color:var(--red);}
+/* A disabled Save goes quiet rather than staying a washed-out red: nothing on
+   the bar should read as the thing to press when there is nothing to save. */
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+.btn:disabled:hover{border-color:var(--line);color:var(--dk);}
+.btn.primary:disabled,.btn.primary:disabled:hover{background:var(--ow);border-color:var(--line);color:var(--g2);}
 
+/* ── mode switch ─────────────────────────────────────────────────────── */
+.modes{display:inline-flex;gap:.3rem;padding:.25rem;background:var(--w);border:1px solid var(--line);
+  border-radius:999px;margin-bottom:clamp(18px,3vh,28px);}
+.mode{font-family:var(--sans);font-weight:500;font-size:.875rem;padding:.5rem 1.2rem;border:0;
+  border-radius:999px;background:none;color:var(--g3);cursor:pointer;transition:all .2s;}
+.mode.on{background:var(--red);color:#fff;}
+.screen{display:none;} .screen.on{display:block;}
+
+/* ── the bar that says what you are editing ──────────────────────────── */
 .out{position:sticky;bottom:0;margin-top:clamp(18px,3vh,30px);background:var(--w);
-  border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1.1rem,2vw,1.5rem);
-  box-shadow:0 -4px 30px rgba(0,0,0,.05);}
+  border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1rem,1.8vw,1.35rem);
+  box-shadow:0 -4px 30px rgba(0,0,0,.07);z-index:5;}
+.bar{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
+.bar .id{min-width:0;flex:1 1 230px;}
+.bar .id .k{font-size:.6875rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--g2);}
+.bar .id .n{font-weight:500;font-size:1rem;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bar .id .n em{font-style:normal;color:var(--g2);font-weight:300;}
+.bar .id .a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;color:var(--g2);}
+.bar .sp{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+.chip{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:500;
+  padding:.3rem .75rem;border-radius:999px;background:var(--ow);color:var(--g3);}
+.chip::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--g2);}
+.chip.ok{background:#EAF5EE;color:var(--ok);} .chip.ok::before{background:var(--ok);}
+.chip.dirty{background:var(--red-tint);color:var(--red);} .chip.dirty::before{background:var(--red);}
+.chip.busy::before{animation:pulse 1s ease-in-out infinite;}
+@keyframes pulse{50%{opacity:.25;}}
+.msg{font-size:.75rem;color:var(--g2);flex-basis:100%;margin:0;}
+.msg.bad{color:var(--red);}
+
+details.more{margin-top:.9rem;border-top:1px solid var(--line);padding-top:.9rem;}
+details.more > summary{cursor:pointer;font-size:.8125rem;font-weight:500;color:var(--g3);list-style:none;}
+details.more > summary::-webkit-details-marker{display:none;}
+details.more > summary::before{content:'\25B8\00a0';display:inline-block;transition:transform .2s;}
+details.more[open] > summary::before{transform:rotate(90deg);}
+details.more > summary:hover{color:var(--red);}
 .link{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;
   color:var(--g3);background:var(--ow);border:1px solid transparent;border-radius:14px;
   padding:.7rem .9rem;resize:vertical;min-height:72px;line-height:1.5;word-break:break-all;}
@@ -94,26 +143,46 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer;}
 .note{font-size:.75rem;color:var(--g2);font-weight:300;margin:.9rem 0 0;}
 .note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.95em;
   background:var(--ow);padding:.1rem .35rem;border-radius:6px;}
-.tabs{display:flex;gap:.4rem;margin-bottom:1rem;}
-.tab{font-family:var(--sans);font-weight:500;font-size:.8125rem;padding:.45rem 1rem;
-  border-radius:999px;border:1px solid transparent;background:var(--ow);color:var(--g3);cursor:pointer;}
-.tab.on{background:var(--red-tint);border-color:var(--red);color:var(--red);}
-.pane{display:none;} .pane.on{display:block;}
-.saved{display:flex;flex-direction:column;gap:.4rem;}
-.saved-row{display:flex;align-items:center;gap:.75rem;padding:.6rem .8rem;border-radius:16px;
-  background:var(--ow);transition:background .2s;}
+
+/* ── saved list ──────────────────────────────────────────────────────── */
+.saved{display:flex;flex-direction:column;gap:.35rem;}
+.saved-row{display:flex;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:16px;
+  background:var(--ow);border:1px solid transparent;transition:background .2s,border-color .2s;}
 .saved-row:hover{background:var(--red-tint);}
-.saved-row .nm{font-weight:500;font-size:.875rem;}
+.saved-row.on{background:var(--red-tint);border-color:var(--red);}
+.saved-row .nm{font-weight:500;font-size:.875rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .saved-row .sl{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;color:var(--g2);}
-.saved-row .sp{margin-left:auto;display:flex;gap:.4rem;}
+.saved-row .ago{font-size:.75rem;color:var(--g2);font-weight:300;}
+.saved-row .sp{margin-left:auto;display:flex;gap:.25rem;flex:none;}
 .linkbtn{font-family:var(--sans);font-size:.75rem;font-weight:500;color:var(--g3);background:none;
-  border:0;cursor:pointer;padding:.3rem .5rem;border-radius:999px;}
-.linkbtn:hover{color:var(--red);}
+  border:0;cursor:pointer;padding:.3rem .55rem;border-radius:999px;text-decoration:none;}
+.linkbtn:hover{color:var(--red);background:var(--w);}
+@media (max-width:560px){.saved-row .ago{display:none;}}
+
 .btn.google{width:100%;justify-content:center;padding:.75rem 1.1rem;font-weight:500;}
 .btn.google:hover{border-color:var(--red);color:var(--dk);background:var(--ow);}
 .who{margin-left:auto;font-size:.8125rem;color:var(--g2);}
 .addr{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8125rem;
   color:var(--dk);background:var(--ow);border:1px solid transparent;border-radius:14px;padding:.7rem .9rem;}
+
+/* On a phone the bar is pinned over a form that is only a few fields tall, so it
+   shrinks to one line of identity and one row of buttons that scrolls sideways
+   rather than wrapping into a block that covers the page. */
+@media (max-width:640px){
+  .wrap{padding-bottom:180px;}
+  .who{display:none;}
+  .out{padding:.75rem .85rem;border-radius:24px;}
+  .bar{gap:.6rem;}
+  .bar .id{flex:1 1 100%;display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;}
+  .bar .id .k{flex-basis:100%;}
+  .bar .id .n{font-size:.875rem;}
+  .bar .sp{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+    padding-bottom:2px;-webkit-overflow-scrolling:touch;}
+  .bar .sp::-webkit-scrollbar{display:none;}
+  .bar .sp > *{flex:none;}
+  .btn{padding:.5rem .9rem;}
+  details.more{margin-top:.6rem;padding-top:.6rem;}
+}
 </style>
 </head>
 <body>
@@ -149,9 +218,17 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer;}
     <span class="who" id="who"></span>
     <button class="linkbtn" type="button" id="signOut">Sign out</button>
   </header>
-  <p class="lead">Fill this in and you get a copy of the Spain Tours catalogue branded for one client
-  &mdash; their name and crest on the cover, their price, their hotels and their route. Everything else
-  is the shared template, so a change to the design reaches every proposal at once.</p>
+
+  <div class="modes" role="tablist">
+    <button type="button" class="mode on" id="modeProposals" role="tab">Proposals</button>
+    <button type="button" class="mode" id="modeSite" role="tab">Catalogue</button>
+  </div>
+
+  <!-- ════ PROPOSALS ═══════════════════════════════════════════════════ -->
+  <div class="screen on" id="screen-proposals">
+  <p class="lead">One proposal is one client: their name and crest on the cover, their price, their
+  hotels and their route. Everything else is the shared catalogue, so a change to the design or to the
+  <b>Catalogue</b> tab reaches every proposal at once.</p>
 
   <div class="grid">
     <div>
@@ -162,6 +239,7 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer;}
           <input type="text" id="team" placeholder="PDA &mdash; Players Development Academy" autocomplete="off"></label>
         <label class="fld"><span>Web address</span>
           <input type="text" id="slug" placeholder="minnesota" autocomplete="off" spellcheck="false"></label>
+        <p class="note" id="slugWarn" hidden style="margin:-.6rem 0 1rem;color:var(--red);"></p>
         <label class="fld" style="margin-bottom:0"><span>Crest or logo</span></label>
         <div class="drop" id="drop">
           <div class="ph" id="ph"><em>No logo</em></div>
@@ -216,41 +294,126 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer;}
 
   <div class="card" id="savedCard" style="margin-top:clamp(16px,2vw,24px);">
     <h2>Published proposals</h2>
-    <p class="hint">Saved on the platform and live at their address. Click one to edit it.</p>
-    <div id="savedList"><p class="note">Loading…</p></div>
+    <p class="hint">Live at their address. <b>Edit</b> loads one into the form above; saving writes
+    back to the same address.</p>
+    <div id="savedList"><p class="note">Loading&hellip;</p></div>
+  </div>
   </div>
 
-  <div class="out">
-    <div class="tabs">
-      <button type="button" class="tab on" data-tab="file">Published address</button>
-      <button type="button" class="tab" data-tab="link">Instant link</button>
+  <!-- ════ CATALOGUE ═══════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-site">
+  <p class="lead">The cover and the contact details are ETURE&rsquo;s own, not any one client&rsquo;s.
+  What you save here shows on the plain catalogue <b>and on every published proposal at once</b>,
+  so it is the one place to change them.</p>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Cover</h2>
+        <p class="hint">The first slide of every deck.</p>
+        <label class="fld" style="margin-bottom:0"><span>Cover photograph</span></label>
+        <div class="drop wide" id="coverDrop">
+          <div class="ph" id="coverPh"><em>Catalogue photo</em></div>
+          <div>
+            <button class="btn" type="button" id="coverPick">Choose file</button>
+            <button class="btn" type="button" id="coverClear" hidden>Use the original</button>
+            <p class="note" style="margin-top:.5rem;">A wide landscape photo works best &mdash; it is cropped
+            to fill the slide and darkened so the white type reads. Shrunk to 1920px before it is stored.</p>
+          </div>
+        </div>
+        <input type="file" id="coverFile" accept="image/*" hidden>
+        <label class="fld" style="margin-top:1rem;"><span>Line above the title</span>
+          <input type="text" id="cvKick" placeholder="Catalogue &middot; Soccer Tours &amp; Pre-Season Camps" autocomplete="off"></label>
+        <div class="row2">
+          <label class="fld"><span>Title</span>
+            <input type="text" id="cvTitle" placeholder="ETURE" autocomplete="off"></label>
+          <label class="fld"><span>Second line, in red</span>
+            <input type="text" id="cvAccent" placeholder="Spain Tours" autocomplete="off"></label>
+        </div>
+        <p class="note" style="margin:-.5rem 0 1rem;">On a proposal the client&rsquo;s own name replaces these two.</p>
+        <label class="fld"><span>Paragraph</span>
+          <textarea class="ta" id="cvLead" placeholder="Fully customised football tours for universities, clubs and academies&hellip;"></textarea></label>
+        <label class="fld" style="margin-bottom:0"><span>Signature line</span>
+          <input type="text" id="cvSig" placeholder="In the Heart of the Mediterranean" autocomplete="off"></label>
+      </div>
     </div>
 
-    <div class="pane on" id="pane-file">
-      <label class="fld" style="margin-bottom:0"><span>Address once published</span>
-        <input type="text" class="addr" id="addr" readonly spellcheck="false"></label>
-      <div class="actions">
+    <div>
+      <div class="card">
+        <h2>Contact</h2>
+        <p class="hint">The last slide. Leave a field empty and that line is left out of the deck.</p>
+        <label class="fld"><span>Paragraph</span>
+          <textarea class="ta" id="ctLead" placeholder="Whether you represent a university, a club or an academy&hellip;"></textarea></label>
+        <div class="row2">
+          <label class="fld"><span>General email</span>
+            <input type="text" id="ctGeneral" placeholder="hello@eturesports.com" autocomplete="off" spellcheck="false"></label>
+          <label class="fld"><span>Tours email</span>
+            <input type="text" id="ctTours" placeholder="ivan@eturesports.com" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <div class="row2">
+          <label class="fld"><span>Phone</span>
+            <input type="text" id="ctPhone" placeholder="+34 671 75 54 03" autocomplete="off"></label>
+          <label class="fld"><span>Offices</span>
+            <input type="text" id="ctOffices" placeholder="Valencia &middot; Vinar&ograve;s" autocomplete="off"></label>
+        </div>
+        <label class="fld" style="margin-bottom:0"><span>&ldquo;Request a Budget&rdquo; link</span>
+          <input type="text" id="ctForm" placeholder="https://www.eturesports.com/tours-form" autocomplete="off" spellcheck="false"></label>
+      </div>
+
+      <div class="card">
+        <h2>Check it</h2>
+        <p class="hint">Saved changes are live straight away.</p>
+        <a class="btn" href="/" target="_blank" rel="noopener">Open the catalogue &#8599;</a>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ════ THE BAR ═════════════════════════════════════════════════════ -->
+  <div class="out">
+    <div class="bar" id="barProposals">
+      <div class="id">
+        <p class="k" id="barKind" style="margin:0;">New proposal</p>
+        <p class="n" id="barName" style="margin:0;"><em>Nothing yet &mdash; start with a team name</em></p>
+        <p class="a" id="barAddr" style="margin:0;"></p>
+      </div>
+      <div class="sp">
+        <span class="chip" id="barState">Not saved</span>
         <button class="btn primary" type="button" id="publish" disabled>Publish</button>
         <a class="btn" id="openAddr" target="_blank" rel="noopener">Open</a>
-        <button class="btn" type="button" id="download" disabled>Download file</button>
-        <button class="btn" type="button" id="reset">Start over</button>
-        <span class="meter" id="pubMsg"></span>
+        <button class="btn" type="button" id="newProposal">New</button>
+        <button class="btn danger" type="button" id="deleteCurrent" hidden>Delete</button>
       </div>
-      <p class="note">Publishing saves it on the platform and the address is live straight away.
-      <em>Download file</em> is the manual route instead: drop it into <code>proposals/</code> in the
-      <code>eturesports/tours</code> repository and commit.</p>
+      <p class="msg" id="pubMsg"></p>
+
+      <details class="more" style="flex-basis:100%;">
+        <summary>Instant link &amp; file</summary>
+        <label class="fld" style="margin:.9rem 0 0"><span>Proposal link</span>
+          <textarea class="link" id="link" readonly spellcheck="false"></textarea></label>
+        <div class="actions">
+          <button class="btn" type="button" id="copy" disabled>Copy link</button>
+          <a class="btn" id="open" target="_blank" rel="noopener">Open preview</a>
+          <button class="btn" type="button" id="download" disabled>Download file</button>
+          <span class="meter" id="meter"></span>
+        </div>
+        <p class="note">For a quote you do not want to publish. The whole proposal travels inside the
+        link, so nothing is saved on the platform and it works straight away &mdash; good for a quick
+        quote, long to paste. <em>Download file</em> is the manual route: drop it into
+        <code>proposals/</code> in the <code>eturesports/tours</code> repository and commit.</p>
+      </details>
     </div>
 
-    <div class="pane" id="pane-link">
-      <label class="fld" style="margin-bottom:0"><span>Proposal link</span>
-        <textarea class="link" id="link" readonly spellcheck="false"></textarea></label>
-      <div class="actions">
-        <button class="btn primary" type="button" id="copy" disabled>Copy link</button>
-        <a class="btn" id="open" target="_blank" rel="noopener">Open preview</a>
-        <span class="meter" id="meter"></span>
+    <div class="bar" id="barSite" hidden>
+      <div class="id">
+        <p class="k" style="margin:0;">Catalogue</p>
+        <p class="n" style="margin:0;">Cover &amp; contact, shared by every deck</p>
       </div>
-      <p class="note">Nothing is published: the whole proposal travels inside this link, so it works
-      straight away. Good for a quick quote, long to paste. The plain address is still the general catalogue.</p>
+      <div class="sp">
+        <span class="chip" id="siteState">Loading&hellip;</span>
+        <button class="btn primary" type="button" id="saveSite" disabled>Save catalogue</button>
+        <button class="btn" type="button" id="revertSite" disabled>Undo changes</button>
+      </div>
+      <p class="msg" id="siteMsg"></p>
     </div>
   </div>
 
@@ -269,9 +432,19 @@ const HOTELS = [
 ];
 
 const $ = id => document.getElementById(id);
-const state = { team:'', slug:'', logo:'', price:'', priceNote:'',
-                people:'', from:'', to:'', cities:[], hotels:[] };
+const api = (url, opts) => fetch(url, { credentials:'same-origin', ...opts });
+const EMPTY = () => ({ team:'', slug:'', logo:'', price:'', priceNote:'',
+                       people:'', from:'', to:'', cities:[], hotels:[] });
+
+const state = EMPTY();
 let slugEdited = false;
+/* The address of the stored proposal this form was loaded from, or null for one
+   that has never been saved. It is what makes Save mean "write it back". */
+let editing = null;
+/* What the form looked like the last time it matched the server, so an unsaved
+   change can be seen rather than guessed at. */
+let baseline = '';
+let savedItems = [];
 
 /* Addresses have to survive being read down a phone, so accents and
    punctuation are flattened to plain ASCII words joined by hyphens. */
@@ -331,27 +504,36 @@ function encodeAt(img, max){
   return webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/png');
 }
 
-function loadLogo(file){
-  if(!file || !file.type.startsWith('image/')) return;
-  const fr = new FileReader();
-  fr.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      let best = null;
-      for(const max of LOGO_STEPS){
-        const out = encodeAt(img, max);
-        if(!best || out.length < best.length) best = out;
-        if(out.length <= LOGO_BUDGET){ best = out; break; }
-      }
-      state.logo = best;
-      $('ph').innerHTML = `<img src="${state.logo}" alt="">`;
-      $('clearLogo').hidden = false;
-      render();
+/* Reads a file into an <img>, so both pickers share one path to a decoded
+   image and one place where an unreadable file is reported. */
+function readImage(file){
+  return new Promise((resolve, reject) => {
+    if(!file || !file.type.startsWith('image/')) return reject(new Error('not an image'));
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('unreadable'));
+      img.src = fr.result;
     };
-    img.onerror = () => alert('That file could not be read as an image.');
-    img.src = fr.result;
-  };
-  fr.readAsDataURL(file);
+    fr.onerror = () => reject(new Error('unreadable'));
+    fr.readAsDataURL(file);
+  });
+}
+
+function loadLogo(file){
+  readImage(file).then(img => {
+    let best = null;
+    for(const max of LOGO_STEPS){
+      const out = encodeAt(img, max);
+      if(!best || out.length < best.length) best = out;
+      if(out.length <= LOGO_BUDGET){ best = out; break; }
+    }
+    state.logo = best;
+    $('ph').innerHTML = `<img src="${state.logo}" alt="">`;
+    $('clearLogo').hidden = false;
+    render();
+  }).catch(() => alert('That file could not be read as an image.'));
 }
 $('pick').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', e => loadLogo(e.target.files[0]));
@@ -359,10 +541,15 @@ $('clearLogo').addEventListener('click', () => {
   state.logo = ''; $('file').value = ''; $('ph').innerHTML = '<em>No logo</em>';
   $('clearLogo').hidden = true; render();
 });
-const drop = $('drop');
-['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', e => loadLogo(e.dataTransfer.files[0]));
+
+/* One handler for both wells: the file ends up wherever the well says. */
+function wireDrop(wellId, onFile){
+  const well = $(wellId);
+  ['dragenter','dragover'].forEach(t => well.addEventListener(t, e => { e.preventDefault(); well.classList.add('over'); }));
+  ['dragleave','drop'].forEach(t => well.addEventListener(t, e => { e.preventDefault(); well.classList.remove('over'); }));
+  well.addEventListener('drop', e => onFile(e.dataTransfer.files[0]));
+}
+wireDrop('drop', loadLogo);
 
 /* ── link ───────────────────────────────────────────── */
 function encode(cfg){
@@ -392,6 +579,50 @@ function config(){
   if(state.hotels.length) cfg.hotels = state.hotels;
   return cfg;
 }
+/* The address is part of what is saved, so it counts towards "has this
+   changed": retyping it alone is an edit that needs saving. */
+const snapshot = () => JSON.stringify({ slug: state.slug, config: config() });
+const isDirty = () => !!state.team && snapshot() !== baseline;
+
+/* ── the draft lives through a reload ────────────────
+   The panel is a form people leave half-finished and come back to, and a
+   closed tab used to take the lot. The browser keeps the last state; the
+   server keeps what was actually published. */
+const DRAFT_KEY = 'eture.builder.draft';
+let draftTimer = null;
+function keepDraft(){
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    try {
+      if(!state.team && !state.slug) localStorage.removeItem(DRAFT_KEY);
+      else localStorage.setItem(DRAFT_KEY, JSON.stringify({ state, slugEdited, editing, baseline }));
+    } catch(e) { /* full or private: the draft is a convenience, not the record */ }
+  }, 400);
+}
+function restoreDraft(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch(e) { return false; }
+  if(!d || !d.state || (!d.state.team && !d.state.slug)) return false;
+  Object.assign(state, EMPTY(), d.state);
+  slugEdited = !!d.slugEdited;
+  editing = d.editing || null;
+  baseline = d.baseline || '';
+  writeForm();
+  return true;
+}
+
+/* Pushes state into the controls. Everything that loads a proposal — a draft,
+   a stored one, Start over — goes through here, so they cannot drift apart. */
+function writeForm(){
+  $('team').value = state.team; $('slug').value = state.slug;
+  $('price').value = state.price; $('priceNote').value = state.priceNote;
+  $('people').value = state.people; $('from').value = state.from; $('to').value = state.to;
+  document.querySelectorAll('.opt input').forEach(i => { i.checked = state[i.dataset.k].includes(i.value); });
+  $('ph').innerHTML = state.logo ? `<img src="${state.logo}" alt="">` : '<em>No logo</em>';
+  $('clearLogo').hidden = !state.logo;
+  $('file').value = '';
+  render();
+}
 
 function render(){
   /* The chips sit in a fixed order, so each ticked city carries its position in
@@ -414,38 +645,68 @@ function render(){
     : bits.join(' \u00b7 ');
 
   const ready = !!state.team;
+  const hasSlug = ready && !!state.slug;
   let url = '';
   if(ready){
     const base = location.href.replace(/builder\.html.*$/, 'index.html');
     url = `${base}#p=${encode(config())}`;
   }
 
-  const hasSlug = ready && !!state.slug;
-  $('addr').value = hasSlug
-    ? `${location.origin.startsWith('http') ? location.origin : 'https://tours.eturesports.com'}/${state.slug}`
-    : 'Add a team name to get the address.';
-  $('download').disabled = !hasSlug;
-  if($('publish')) $('publish').disabled = !hasSlug;
-  if($('openAddr')){
-    $('openAddr').href = hasSlug ? `/${state.slug}` : '#';
-    $('openAddr').style.pointerEvents = hasSlug ? '' : 'none';
-    $('openAddr').style.opacity = hasSlug ? '' : '.45';
-  }
+  /* Three things can be true of the address, and each is worth saying out loud
+     rather than letting Save do something unexpected. */
+  const warn = $('slugWarn');
+  const clash = hasSlug && state.slug !== editing && savedItems.some(i => i.slug === state.slug);
+  if(editing && hasSlug && state.slug !== editing){
+    warn.hidden = false;
+    warn.textContent = clash
+      ? `/${state.slug} already belongs to another proposal. Saving overwrites it, and /${editing} stays as it is.`
+      : `Saving publishes a second proposal at /${state.slug}. The one at /${editing} stays as it is.`;
+  } else if(clash){
+    warn.hidden = false;
+    warn.textContent = `/${state.slug} is taken. Saving overwrites the proposal already there.`;
+  } else warn.hidden = true;
+
+  /* The bar names what is on screen, so nobody saves over the wrong client. */
+  const back = editing && state.slug === editing;
+  $('barKind').textContent = back ? 'Editing' : editing ? 'Copying from ' + editing : 'New proposal';
+  $('barName').innerHTML = ready ? escapeHtml(state.team) : '<em>Nothing yet &mdash; start with a team name</em>';
+  $('barAddr').textContent = hasSlug ? `/${state.slug}` : '';
+  $('publish').textContent = back ? 'Save changes' : 'Publish';
+  $('publish').disabled = !hasSlug;
+  $('deleteCurrent').hidden = !editing;
+  $('openAddr').href = hasSlug ? `/${state.slug}` : '#';
+  $('openAddr').style.pointerEvents = hasSlug ? '' : 'none';
+  $('openAddr').style.opacity = hasSlug ? '' : '.45';
+
+  const chip = $('barState');
+  chip.classList.remove('ok','dirty','busy');
+  if(!ready) chip.textContent = 'Not saved';
+  else if(isDirty()){ chip.textContent = editing ? 'Unsaved changes' : 'Not published yet'; chip.classList.add('dirty'); }
+  else { chip.textContent = 'Saved'; chip.classList.add('ok'); }
+
+  document.querySelectorAll('.saved-row').forEach(r => r.classList.toggle('on', r.dataset.slug === editing));
+
   $('link').value = url || 'Add a team name to get the link.';
   $('copy').disabled = !ready;
+  $('download').disabled = !hasSlug;
   $('open').href = url || '#';
   $('open').style.pointerEvents = ready ? '' : 'none';
   $('open').style.opacity = ready ? '' : '.45';
 
   const m = $('meter');
-  if(!ready){ m.textContent = ''; m.classList.remove('warn'); return; }
-  m.textContent = `${url.length.toLocaleString()} characters`;
-  /* Links this long still open fine; the warning is about chat apps that
-     shorten what they display. */
-  const long = url.length > 14000;
-  m.classList.toggle('warn', long);
-  if(long) m.textContent += ' — long; a simpler crest shortens it';
+  if(!ready){ m.textContent = ''; m.classList.remove('warn'); }
+  else {
+    m.textContent = `${url.length.toLocaleString()} characters`;
+    /* Links this long still open fine; the warning is about chat apps that
+       shorten what they display. */
+    const long = url.length > 14000;
+    m.classList.toggle('warn', long);
+    if(long) m.textContent += ' — long; a simpler crest shortens it';
+  }
+  keepDraft();
 }
+const escapeHtml = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('link').value); }
   catch(e) { $('link').select(); document.execCommand('copy'); }
@@ -461,28 +722,46 @@ $('download').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  document.querySelectorAll('.pane').forEach(x => x.classList.toggle('on', x.id === 'pane-' + t.dataset.tab));
-}));
-
-$('reset').addEventListener('click', () => {
-  Object.assign(state, { team:'', slug:'', logo:'', price:'', priceNote:'',
-                         people:'', from:'', to:'', cities:[], hotels:[] });
-  slugEdited = false;
-  ['team','slug','price','priceNote','people','from','to'].forEach(k => $(k).value = '');
-  document.querySelectorAll('.opt input').forEach(i => i.checked = false);
-  $('file').value = ''; $('ph').innerHTML = '<em>No logo</em>'; $('clearLogo').hidden = true;
-  render();
+/* ── leaving a proposal ──────────────────────────────
+   Every route out of the current form asks the same question in the same
+   place, so there is one answer to "will this lose my work". */
+function leaveOk(what){
+  if(!isDirty()) return true;
+  return confirm(`${what} will lose the unsaved changes to ${state.team || 'this proposal'}. Carry on?`);
+}
+$('newProposal').addEventListener('click', () => {
+  if(!leaveOk('Starting a new proposal')) return;
+  Object.assign(state, EMPTY());
+  slugEdited = false; editing = null; baseline = '';
+  $('pubMsg').textContent = ''; $('pubMsg').classList.remove('bad');
+  try { localStorage.removeItem(DRAFT_KEY); } catch(e) {}
+  writeForm();
+  window.scrollTo({ top:0, behavior:'smooth' });
 });
+addEventListener('beforeunload', e => { if(isDirty()){ e.preventDefault(); e.returnValue = ''; } });
+
+/* ── MODES ──────────────────────────────────────────── */
+function showMode(name){
+  const onSite = name === 'site';
+  $('modeProposals').classList.toggle('on', !onSite);
+  $('modeSite').classList.toggle('on', onSite);
+  $('screen-proposals').classList.toggle('on', !onSite);
+  $('screen-site').classList.toggle('on', onSite);
+  $('barProposals').hidden = onSite;
+  $('barSite').hidden = !onSite;
+  if(onSite) loadSite();
+}
+$('modeProposals').addEventListener('click', () => showMode('proposals'));
+$('modeSite').addEventListener('click', () => showMode('site'));
+
 /* ── SIGN IN ────────────────────────────────────────
    The panel is useless without a session, so the form stays hidden until the
    server confirms one. Every write is checked again server-side. */
-const api = (url, opts) => fetch(url, { credentials:'same-origin', ...opts });
-
 function showApp(name){
   $('gate').hidden = true; $('app').hidden = false;
   $('who').textContent = name ? `Signed in as ${name}` : '';
+  restoreDraft();
+  render();
   loadSaved();
 }
 function showGate(msg){
@@ -506,6 +785,7 @@ async function signIn(){
 $('liGo').addEventListener('click', signIn);
 ['liName','liPass'].forEach(k => $(k).addEventListener('keydown', e => { if(e.key==='Enter') signIn(); }));
 $('signOut').addEventListener('click', async () => {
+  if(!leaveOk('Signing out')) return;
   await api('/api/login', { method:'DELETE' }).catch(()=>{});
   showGate('Signed out.');
 });
@@ -520,11 +800,27 @@ $('signOut').addEventListener('click', async () => {
        the instant link and the downloadable file. */
     showApp('');
     $('savedCard').hidden = true;
+    $('modeSite').disabled = true;
+    $('modeSite').title = 'Catalogue settings need the deployed site.';
     $('publish').title = 'Publishing needs the deployed site.';
   }
 })();
 
 /* ── SAVED PROPOSALS ────────────────────────────────── */
+/* "3 days ago" is what you actually want to know about a proposal you are
+   about to reopen; the exact timestamp sits in the tooltip. */
+function ago(iso){
+  const t = Date.parse(iso);
+  if(isNaN(t)) return '';
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if(s < 90) return 'just now';
+  const units = [[60,'minute'],[60,'hour'],[24,'day'],[7,'week'],[4.35,'month'],[12,'year']];
+  let v = s / 60, i = 0;
+  while(i < units.length - 1 && v >= units[i + 1][0]){ v /= units[i + 1][0]; i++; }
+  const n = Math.round(v);
+  return `${n} ${units[i][1]}${n === 1 ? '' : 's'} ago`;
+}
+
 async function loadSaved(){
   const box = $('savedList');
   try {
@@ -532,74 +828,230 @@ async function loadSaved(){
     if(r.status === 503){
       box.innerHTML = `<p class="note"><b>Publishing is not switched on yet.</b> In Vercel, open the
         <code>tours</code> project, go to Storage, create a Blob store and connect it to the project.
-        Everything else below already works: the instant link, and the downloadable file.</p>`;
+        Everything else here already works: the instant link, and the downloadable file.</p>`;
       $('publish').title = 'Connect a Blob store in Vercel to publish.';
       return;
     }
     if(!r.ok){
       const d = await r.json().catch(()=>({}));
-      box.innerHTML = `<p class="note">${d.error || 'Could not load the list.'}</p>`;
+      box.innerHTML = `<p class="note">${escapeHtml(d.error || 'Could not load the list.')}</p>`;
       return;
     }
     const { items } = await r.json();
-    if(!items.length){ box.innerHTML = '<p class="note">Nothing published yet.</p>'; return; }
-    box.innerHTML = `<div class="saved">${items.map(i => `
-      <div class="saved-row">
-        <span class="nm">${i.team}</span><span class="sl">/${i.slug}</span>
+    savedItems = items || [];
+    if(!savedItems.length){ box.innerHTML = '<p class="note">Nothing published yet.</p>'; render(); return; }
+    box.innerHTML = `<div class="saved">${savedItems.map(i => `
+      <div class="saved-row" data-slug="${escapeHtml(i.slug)}">
+        <span class="nm">${escapeHtml(i.team)}</span><span class="sl">/${escapeHtml(i.slug)}</span>
+        <span class="ago" title="${escapeHtml(i.updatedAt || '')}">${ago(i.updatedAt)}</span>
         <span class="sp">
-          <button class="linkbtn" data-edit="${i.slug}">Edit</button>
-          <button class="linkbtn" data-del="${i.slug}">Delete</button>
+          <button class="linkbtn" data-edit="${escapeHtml(i.slug)}">Edit</button>
+          <a class="linkbtn" href="/${escapeHtml(i.slug)}" target="_blank" rel="noopener">Open</a>
+          <button class="linkbtn" data-del="${escapeHtml(i.slug)}">Delete</button>
         </span>
       </div>`).join('')}</div>`;
+    render();
   } catch(e) { box.innerHTML = '<p class="note">Could not reach the server.</p>'; }
 }
 
-$('savedList').addEventListener('click', async e => {
+$('savedList').addEventListener('click', e => {
   const edit = e.target.dataset.edit, drop = e.target.dataset.del;
   if(edit) return loadIntoForm(edit);
-  if(!drop) return;
-  if(!confirm(`Delete the proposal at /${drop}? The address stops working.`)) return;
-  const r = await api(`/api/proposals?slug=${encodeURIComponent(drop)}`, { method:'DELETE' });
-  if(!r.ok){ const d = await r.json().catch(()=>({})); alert(d.error || 'Could not delete it.'); }
-  loadSaved();
+  if(drop) return removeProposal(drop);
 });
+$('deleteCurrent').addEventListener('click', () => { if(editing) removeProposal(editing); });
+
+async function removeProposal(slug){
+  if(!confirm(`Delete the proposal at /${slug}? The address stops working.`)) return;
+  const r = await api(`/api/proposals?slug=${encodeURIComponent(slug)}`, { method:'DELETE' });
+  if(!r.ok){
+    const d = await r.json().catch(()=>({}));
+    return alert(d.error || 'Could not delete it.');
+  }
+  /* Deleting what is on screen leaves an orphan form, so it becomes a new
+     proposal rather than one that still thinks it has an address. */
+  if(editing === slug){ editing = null; baseline = ''; $('pubMsg').textContent = `/${slug} deleted.`; }
+  loadSaved();
+  render();
+}
 
 async function loadIntoForm(slug){
+  if(!leaveOk(`Opening /${slug}`)) return;
   const r = await api(`/api/proposal?slug=${encodeURIComponent(slug)}`);
   if(!r.ok) return alert('Could not open that proposal.');
   const cfg = await r.json();
-  Object.assign(state, {
+  Object.assign(state, EMPTY(), {
     team: cfg.team || '', slug, logo: cfg.logo || '', price: cfg.price || '',
     priceNote: cfg.priceNote || '',
     people: cfg.people ? String(cfg.people) : '', from: cfg.from || '', to: cfg.to || '',
     cities: cfg.cities || [], hotels: cfg.hotels || [],
   });
   slugEdited = true;
-  $('team').value = state.team; $('slug').value = state.slug;
-  $('price').value = state.price; $('priceNote').value = state.priceNote;
-  $('people').value = state.people; $('from').value = state.from; $('to').value = state.to;
-  document.querySelectorAll('.opt input').forEach(i => {
-    i.checked = state[i.dataset.k].includes(i.value);
-  });
-  $('ph').innerHTML = state.logo ? `<img src="${state.logo}" alt="">` : '<em>No logo</em>';
-  $('clearLogo').hidden = !state.logo;
+  editing = slug;
+  $('pubMsg').textContent = ''; $('pubMsg').classList.remove('bad');
+  writeForm();
+  /* The form now matches what is stored, so nothing reads as unsaved until the
+     first keystroke. */
+  baseline = snapshot();
   render();
   window.scrollTo({ top:0, behavior:'smooth' });
 }
 
 /* ── PUBLISH ────────────────────────────────────────── */
 $('publish').addEventListener('click', async () => {
-  const btn = $('publish'); btn.disabled = true; $('pubMsg').textContent = 'Publishing…';
+  const btn = $('publish'), was = btn.textContent;
+  const msg = $('pubMsg');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  msg.textContent = ''; msg.classList.remove('bad');
+  $('barState').textContent = 'Saving…'; $('barState').classList.add('busy');
   try {
     const r = await api('/api/proposals', {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ slug: state.slug, config: config() })
     });
     const d = await r.json().catch(()=>({}));
-    if(!r.ok){ $('pubMsg').textContent = d.error || 'Could not publish.'; }
-    else { $('pubMsg').textContent = `Live at /${d.slug}`; loadSaved(); }
-  } catch(e) { $('pubMsg').textContent = 'The server did not answer.'; }
-  btn.disabled = false;
+    if(!r.ok){ msg.textContent = d.error || 'Could not save it.'; msg.classList.add('bad'); }
+    else {
+      editing = d.slug;
+      baseline = snapshot();
+      msg.textContent = `Saved and live at /${d.slug}.`;
+      loadSaved();
+    }
+  } catch(e) { msg.textContent = 'The server did not answer.'; msg.classList.add('bad'); }
+  btn.textContent = was; btn.disabled = false;
+  render();
+});
+
+/* ── CATALOGUE SETTINGS ─────────────────────────────
+   Cover and contact for every deck. Kept apart from the proposal form: one
+   record, one Save, and no way to change a client's page by accident. */
+const SITE_FIELDS = {
+  cover:   { kick:'cvKick', title:'cvTitle', accent:'cvAccent', lead:'cvLead', sig:'cvSig' },
+  contact: { lead:'ctLead', general:'ctGeneral', tours:'ctTours',
+             phone:'ctPhone', offices:'ctOffices', formUrl:'ctForm' },
+};
+const COVER_MAX = 1920;
+let siteLoaded = false, siteBase = '', siteUpload = '', siteImage = '';
+
+function siteForm(){
+  const out = {};
+  for(const [group, fields] of Object.entries(SITE_FIELDS)){
+    const g = {};
+    for(const [key, id] of Object.entries(fields)){
+      const v = $(id).value.trim();
+      if(v) g[key] = v;
+    }
+    if(Object.keys(g).length) out[group] = g;
+  }
+  if(siteImage) out.cover = { ...(out.cover || {}), image: siteImage };
+  return out;
+}
+const siteSnapshot = () => JSON.stringify(siteForm()) + '|' + (siteUpload ? 'new' : '');
+const siteDirty = () => siteLoaded && siteSnapshot() !== siteBase;
+
+function siteRender(){
+  const chip = $('siteState');
+  chip.classList.remove('ok','dirty','busy');
+  if(!siteLoaded){ chip.textContent = 'Loading…'; }
+  else if(siteDirty()){ chip.textContent = 'Unsaved changes'; chip.classList.add('dirty'); }
+  else { chip.textContent = 'Saved'; chip.classList.add('ok'); }
+  $('saveSite').disabled = !siteLoaded || !siteDirty();
+  $('revertSite').disabled = !siteLoaded || !siteDirty();
+  $('coverClear').hidden = !(siteUpload || siteImage);
+  $('coverPh').innerHTML = (siteUpload || siteImage)
+    ? `<img src="${siteUpload || siteImage}" alt="">` : '<em>Catalogue photo</em>';
+}
+
+function siteWrite(s){
+  for(const [group, fields] of Object.entries(SITE_FIELDS)){
+    const g = (s && s[group]) || {};
+    for(const [key, id] of Object.entries(fields)) $(id).value = g[key] || '';
+  }
+  siteImage = (s && s.cover && s.cover.image) || '';
+  siteUpload = '';
+  $('coverFile').value = '';
+}
+
+async function loadSite(){
+  if(siteLoaded) return;
+  try {
+    const r = await api('/api/site');
+    const s = r.ok ? await r.json() : {};
+    siteWrite(s && typeof s === 'object' ? s : {});
+    siteLoaded = true;
+    siteBase = siteSnapshot();
+    $('siteMsg').textContent = '';
+  } catch(e) {
+    $('siteMsg').textContent = 'Could not read the current settings.';
+    $('siteMsg').classList.add('bad');
+  }
+  siteRender();
+}
+
+Object.values(SITE_FIELDS).forEach(fields =>
+  Object.values(fields).forEach(id => $(id).addEventListener('input', siteRender)));
+
+/* The cover is stored as a real image rather than inlined, so it is shrunk for
+   the slide it fills and not for a link's byte budget. */
+function loadCover(file){
+  readImage(file).then(img => {
+    const scale = Math.min(1, COVER_MAX / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * scale));
+    c.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = c.getContext('2d');
+    /* A photo with transparency would come out of JPEG black, so it is laid on
+       white first. */
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    siteUpload = c.toDataURL('image/jpeg', 0.82);
+    $('siteMsg').textContent = `New cover ready \u2014 ${c.width}\u00d7${c.height}, about ${Math.round(siteUpload.length * 3 / 4 / 1024)} KB. Save to publish it.`;
+    $('siteMsg').classList.remove('bad');
+    siteRender();
+  }).catch(() => alert('That file could not be read as an image.'));
+}
+$('coverPick').addEventListener('click', () => $('coverFile').click());
+$('coverFile').addEventListener('change', e => loadCover(e.target.files[0]));
+$('coverClear').addEventListener('click', () => {
+  siteUpload = ''; siteImage = ''; $('coverFile').value = '';
+  $('siteMsg').textContent = 'Saving now puts the original catalogue photo back.';
+  $('siteMsg').classList.remove('bad');
+  siteRender();
+});
+wireDrop('coverDrop', loadCover);
+
+$('revertSite').addEventListener('click', async () => {
+  if(!confirm('Undo the changes to the catalogue and go back to what is saved?')) return;
+  siteLoaded = false;
+  $('siteMsg').textContent = '';
+  await loadSite();
+});
+
+$('saveSite').addEventListener('click', async () => {
+  const btn = $('saveSite'), msg = $('siteMsg');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  msg.textContent = ''; msg.classList.remove('bad');
+  $('siteState').textContent = 'Saving…'; $('siteState').classList.add('busy');
+  try {
+    const body = siteForm();
+    if(siteUpload) body.coverUpload = siteUpload;
+    /* A save replaces the whole record, so an empty field is already a cleared
+       field; the cover is sent explicitly all the same, because that is the one
+       value the editor did not type and would not think to check. */
+    if(!siteUpload && !siteImage) body.cover = { ...(body.cover || {}), image: '' };
+    const r = await api('/api/site', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok){ msg.textContent = d.error || 'Could not save it.'; msg.classList.add('bad'); }
+    else {
+      siteWrite(d.settings || {});
+      siteBase = siteSnapshot();
+      msg.textContent = 'Saved. Every deck shows it from the next page load.';
+    }
+  } catch(e) { msg.textContent = 'The server did not answer.'; msg.classList.add('bad'); }
+  btn.textContent = 'Save catalogue'; btn.disabled = false;
+  siteRender();
 });
 
 render();

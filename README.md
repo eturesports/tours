@@ -55,20 +55,49 @@ con los títulos en rojo.
 
 ## El panel — `builder.html`
 
-Se entra en `/builder.html` con nombre y contraseña, se rellena el formulario y se
-pulsa **Publish**: la propuesta queda guardada en la plataforma y su dirección
-—`tours.eturesports.com/minnesota`— está viva al instante. El panel lista lo
-publicado, y desde ahí se edita o se borra.
+Se entra en `/builder.html` con el Google de Eture y el panel abre con dos
+pestañas:
+
+- **Proposals** — una propuesta es un cliente. Se rellena el formulario y se pulsa
+  **Publish**: queda guardada en la plataforma y su dirección
+  —`tours.eturesports.com/minnesota`— está viva al instante.
+- **Catalogue** — la portada y los contactos, que son de ETURE y no de ningún
+  cliente. Lo que se guarda ahí sale en el catálogo general **y en todas las
+  propuestas publicadas a la vez**.
+
+### Editar una propuesta
+
+La barra de abajo dice siempre qué hay en pantalla, para que nadie guarde encima
+del cliente equivocado:
+
+- **Editing · Minnesota United · /minnesota** cuando se abrió una publicada, y el
+  botón pasa a decir *Save changes*: guardar escribe en la misma dirección.
+- **New proposal** cuando no se ha guardado nunca.
+- **Copying from minnesota** si se cambia la dirección de una que ya existía; un
+  aviso rojo explica que guardar publica una segunda y deja intacta la primera, y
+  si la dirección nueva está ocupada, que la sobrescribe.
+
+Al lado va un distintivo —*Saved*, *Unsaved changes*, *Saving…*— y el navegador
+avisa antes de cerrar la pestaña con cambios sin guardar.
+
+**El borrador sobrevive a una recarga.** Lo que hay en el formulario se guarda en
+el navegador según se escribe, con la dirección que se estaba editando, así que
+una pestaña cerrada por error ya no se lleva el trabajo. *New* lo borra. Lo que se
+publica sigue estando en la plataforma; el borrador es solo la comodidad.
+
+El listado de publicadas muestra cuándo se tocó cada una, marca en rojo la que
+está abierta y lleva **Edit**, **Open** y **Delete**.
 
 ### Cómo está montado
 
-Sin framework y sin base de datos. Tres funciones en `api/` sobre **Vercel Blob**:
+Sin framework y sin base de datos. Cuatro funciones en `api/` sobre **Vercel Blob**:
 
 | Ruta | Quién | Qué hace |
 |---|---|---|
 | `api/login.js` | público | `POST` entra, `GET` dice si hay sesión, `DELETE` sale |
 | `api/proposals.js` | **solo editores** | lista, guarda y borra propuestas |
 | `api/proposal.js` | público | devuelve una propuesta; lo usa el catálogo |
+| `api/site.js` | `GET` público, `POST` **solo editores** | portada y contactos del catálogo |
 
 El índice de propuestas **es** el listado del Blob (`list({prefix:'proposals/'})`),
 así que no hace falta base de datos. El `pathname` es la dirección, por eso se
@@ -110,6 +139,36 @@ No hay registro de quién editó qué, aunque la sesión sí sabe quién es.
 
 Sin almacén conectado, el panel avisa y el catálogo sigue funcionando con los
 ficheros de `proposals/`.
+
+### Portada y contactos — `api/site.js`
+
+Un solo registro en `site/settings.json`, leído por **todas** las direcciones que
+contesta el deck:
+
+```json
+{
+  "cover":   { "image": "…", "kick": "…", "title": "ETURE", "accent": "Spain Tours",
+               "lead": "…", "sig": "…" },
+  "contact": { "lead": "…", "general": "…", "tours": "…",
+               "phone": "…", "offices": "…", "formUrl": "…" }
+}
+```
+
+Guardar **reemplaza el registro entero**: el panel devuelve siempre todos los
+campos que cargó, así que un campo que falta es uno que se vació. Un campo vacío
+se deja fuera del deck —el `index.html` ya trae el catálogo completo escrito, y
+los ajustes solo pisan lo que se rellenó—, de modo que si la lectura falla o no
+hay nada guardado la página sale exactamente como se publicó. En una propuesta, el
+nombre y el escudo del cliente siguen mandando sobre el título de la portada.
+
+La foto nueva se encoge en el navegador a 1920px y se manda como *data URL*; el
+servidor la guarda como imagen de verdad en `site/cover-<marca>.jpg` y en los
+ajustes solo queda su dirección, así que el deck se baja un JPEG y no base64. Al
+reemplazarla se borra la anterior. *Use the original* vuelve a la foto del repo.
+
+El deck pide `/api/site` en cada visita y se queda con una copia para la sesión,
+que aplica antes del primer pintado; la primera visita retiene el deck un momento
+—como mucho 1,2 s— en vez de cambiar la portada delante del lector.
 
 ## El constructor sin sesión — `builder.html`
 

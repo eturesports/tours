@@ -872,7 +872,7 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
 <!-- 00 · COVER -->
 <section class="slide hero cover" data-name="Start" style="background:var(--dk);">
   <div class="img-cover dim-lo">
-    <img src="Fotos/clemsonwsoccer_1715885910_3369417691313272920_1393573021.jpg" alt="A touring team on the Spanish Mediterranean coast">
+    <img id="coverPhoto" src="Fotos/clemsonwsoccer_1715885910_3369417691313272920_1393573021.jpg" alt="A touring team on the Spanish Mediterranean coast">
   </div>
   <div class="pad" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;">
     <div id="coverBrand" style="display:flex;align-items:center;gap:clamp(18px,2.4vw,34px);align-self:flex-start;margin-bottom:clamp(22px,3.4vh,42px);">
@@ -880,11 +880,11 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
     </div>
     <p class="kick" id="coverKick">Catalogue &middot; Soccer Tours &amp; Pre-Season Camps</p>
     <h1 class="h-display" id="coverTitle" style="font-size:clamp(42px,8vw,116px);">ETURE<br><span class="rd">Spain Tours</span></h1>
-    <p class="body" style="max-width:640px;">Fully customised football tours for universities, clubs and academies.
+    <p class="body" id="coverLead" style="max-width:640px;">Fully customised football tours for universities, clubs and academies.
     Competitive fixtures against Spanish opposition, the ETURE FC training base on the Mediterranean
     and a cultural programme built around your group.</p>
     <p class="lbl" id="coverFacts" hidden style="margin-top:1.5rem;letter-spacing:.06em;"></p>
-    <p class="sig" style="margin-top:1.8rem;">In the Heart of the Mediterranean</p>
+    <p class="sig" id="coverSig" style="margin-top:1.8rem;">In the Heart of the Mediterranean</p>
   </div>
 </section>
 
@@ -1251,14 +1251,13 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
       <p class="body" id="contactLead" style="max-width:520px;margin-top:1rem;">Whether you represent a university, a club or an academy, tell us about your
       organisation and let&rsquo;s start planning your football experience in Spain.</p>
       <div id="clientBlock"></div>
-      <div style="margin-top:1.4rem;display:flex;flex-direction:column;gap:.7rem;">
-        <div><span class="lbl" style="color:var(--g2);">General</span><p class="h-mid" style="font-size:clamp(16px,1.7vw,22px);"><a href="mailto:hello@eturesports.com" style="color:var(--red-l);text-decoration:none;">hello@eturesports.com</a></p></div>
-        <div><span class="lbl" style="color:var(--g2);">Tours</span><p class="h-mid" style="font-size:clamp(16px,1.7vw,22px);"><a href="mailto:ivan@eturesports.com" style="color:var(--red-l);text-decoration:none;">ivan@eturesports.com</a></p></div>
-        <div><span class="lbl" style="color:var(--g2);">Phone</span><p class="h-mid" style="font-size:clamp(16px,1.7vw,22px);"><a href="tel:+34671755403" style="color:var(--dk);text-decoration:none;">+34 671 75 54 03</a></p></div>
-        <div><span class="lbl" style="color:var(--g2);">Offices</span><p class="h-mid" style="font-size:clamp(16px,1.7vw,22px);">Valencia &middot; Vinar&ograve;s</p></div>
-      </div>
+      <!-- Rewritten from the stored settings; the values here are the ones the
+           catalogue falls back to when none are stored or the read fails. -->
+      <div id="contactRows" data-general="hello@eturesports.com" data-tours="ivan@eturesports.com"
+           data-phone="+34 671 75 54 03" data-offices="Valencia &middot; Vinar&ograve;s"
+           style="margin-top:1.4rem;display:flex;flex-direction:column;gap:.7rem;"></div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:1.6rem;">
-        <a class="cta-btn" href="https://www.eturesports.com/tours-form" target="_blank" rel="noopener">Request a Budget &#8599;</a>
+        <a class="cta-btn" id="contactCta" href="https://www.eturesports.com/tours-form" target="_blank" rel="noopener">Request a Budget &#8599;</a>
       </div>
     </div>
     <div>
@@ -1546,8 +1545,13 @@ function ensureGals(s){
 document.addEventListener('click', e => {
   const li = e.target.closest('.tm-grid .tm'); if(!li) return;
   pickShow(li);
-  if(matchMedia('(max-width:860px)').matches)
-    document.getElementById('teamGal').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  /* Stacked on a phone the panel sits below the cards, so a pick brings its own
+     panel — not always the teams one — into view. */
+  if(matchMedia('(max-width:860px)').matches){
+    const grid = li.closest('.tm-grid'), cfg = PICKERS[grid && grid.id];
+    const gal = cfg && document.getElementById(cfg.gal);
+    if(gal) gal.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
 });
 document.addEventListener('keydown', e => {
   const li = e.target.closest && e.target.closest('.tm-grid .tm');
@@ -1657,6 +1661,57 @@ function buildHotels(){
 }
 buildHotels();
 
+/* ── SITE SETTINGS ───────────────────────────────────
+   The cover photograph and the contact block are ETURE's own, so they are
+   edited once in the panel and stored for every address this page answers on.
+   The markup already holds a complete catalogue; settings only ever overwrite
+   the parts that were actually filled in, so a missing or failed read leaves
+   the page exactly as it shipped. */
+const SITE_KEY = 'eture.site';
+let SITE = null;
+
+function applySite(){
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const rows = document.getElementById('contactRows');
+  const c = (SITE && SITE.contact) || {};
+  const v = document.getElementById('coverPhoto');
+
+  /* Contacts are drawn from the stored values over the ones in the markup, so
+     the same code runs whether or not anything has ever been saved. */
+  if(rows){
+    const d = rows.dataset;
+    const line = (label, text, href) => !text ? '' : `
+      <div><span class="lbl" style="color:var(--g2);">${label}</span>
+      <p class="h-mid" style="font-size:clamp(16px,1.7vw,22px);">${href
+        ? `<a href="${esc(href)}" style="color:${href.startsWith('tel:') ? 'var(--dk)' : 'var(--red-l)'};text-decoration:none;">${esc(text)}</a>`
+        : esc(text)}</p></div>`;
+    const general = c.general || d.general, tours = c.tours || d.tours,
+          phone   = c.phone   || d.phone,   offices = c.offices || d.offices;
+    rows.innerHTML =
+      line('General', general, general && `mailto:${general}`) +
+      line('Tours',   tours,   tours   && `mailto:${tours}`) +
+      /* A dialled number carries no spaces; the printed one keeps them. */
+      line('Phone',   phone,   phone   && `tel:${String(phone).replace(/[^+0-9]/g,'')}`) +
+      line('Offices', offices, '');
+  }
+
+  const set = (id, text) => { const el = document.getElementById(id); if(el && text) el.textContent = text; };
+  if(c.lead) set('contactLead', c.lead);
+  const cta = document.getElementById('contactCta');
+  if(cta && c.formUrl) cta.href = c.formUrl;
+
+  const cover = (SITE && SITE.cover) || {};
+  if(v && cover.image){ v.src = cover.image; v.removeAttribute('srcset'); }
+  set('coverKick', cover.kick);
+  set('coverLead', cover.lead);
+  set('coverSig',  cover.sig);
+  if(cover.title || cover.accent){
+    const t = document.getElementById('coverTitle');
+    if(t) t.innerHTML = `${esc(cover.title || '')}${cover.accent
+      ? `<br><span class="rd">${esc(cover.accent)}</span>` : ''}`;
+  }
+}
+
 /* ── PROPOSAL BRANDING ──────────────────────────────
    Cover, price and contact are the three places a proposal differs from the
    catalogue beyond its route and hotels. */
@@ -1694,10 +1749,16 @@ function applyBranding(){
 
   document.title = `${PROPOSAL.team} \u2014 Spain Tour | ETURE Sports`;
 
+  /* The crest is replaced rather than appended: this runs again when the site
+     settings or a stored proposal arrive, and appending would stack them. */
+  const wasClient = document.getElementById('coverClient');
+  if(wasClient) wasClient.remove();
   if(PROPOSAL.logo){
     document.getElementById('coverBrand').insertAdjacentHTML('beforeend', `
-      <span style="width:1px;height:clamp(54px,7vw,96px);background:rgba(255,255,255,.28);"></span>
-      <img src="${PROPOSAL.logo}" alt="${team}" style="height:clamp(54px,7vw,96px);width:auto;object-fit:contain;">`);
+      <span id="coverClient" style="display:contents">
+        <span style="width:1px;height:clamp(54px,7vw,96px);background:rgba(255,255,255,.28);"></span>
+        <img src="${PROPOSAL.logo}" alt="${team}" style="height:clamp(54px,7vw,96px);width:auto;object-fit:contain;">
+      </span>`);
   }
   document.getElementById('coverKick').textContent =
     'Tour Proposal' + (PROPOSAL.cities && PROPOSAL.cities.length ? ' \u00b7 ' + PROPOSAL.cities.join(' \u00b7 ') : '');
@@ -1755,7 +1816,33 @@ function applyBranding(){
       </div>`;
   }
 }
-applyBranding();
+/* A copy kept for the session is applied before the first paint, so a reader
+   who moves between slides or opens a second proposal never watches the cover
+   change under them. The first visit holds the deck back for a moment instead,
+   which is shorter than the swap would be visible for. */
+(function(){
+  try { SITE = JSON.parse(sessionStorage.getItem(SITE_KEY) || 'null'); } catch(e) { SITE = null; }
+  applySite();
+  applyBranding();
+
+  const held = !SITE && !SLUG;
+  if(held) document.body.classList.add('resolving');
+  let freed = false;
+  const free = () => { if(held && !freed){ freed = true; document.body.classList.remove('resolving'); } };
+  setTimeout(free, 1200);
+
+  fetch('/api/site', {cache:'no-store'})
+    .then(r => r.ok ? r.json() : null)
+    .then(st => {
+      if(!st || typeof st !== 'object') return;
+      SITE = st;
+      try { sessionStorage.setItem(SITE_KEY, JSON.stringify(st)); } catch(e) { /* private mode */ }
+      applySite();
+      applyBranding();
+    })
+    .catch(e => console.warn('Catalogue settings could not be read; showing the ones in the page.', e))
+    .finally(free);
+})();
 
 /* ── NAMED PROPOSALS ────────────────────────────────
    /minnesota is rewritten to this page, and the slug names a stored config.
