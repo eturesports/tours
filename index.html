@@ -1005,39 +1005,17 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
 </section>
 
 <!-- 15 · ETURE SOCCER FIELDS -->
-<section class="slide hero" data-name="ETURE Soccer Fields" style="background:var(--dk);">
+<!-- 08 · ETURE SOCCER FIELDS — pick a field, its photographs fill the panel beside it -->
+<section class="slide lt" data-name="ETURE Soccer Fields" style="background:var(--paper);">
   <div class="rail lt"><span>ETURE Soccer Fields</span></div>
-  <div class="has-rail" style="height:100%;display:flex;flex-direction:column;">
-    <div class="field-row" style="position:relative;flex:1;min-height:0;overflow:hidden;">
-      <div style="position:absolute;inset:0;overflow:hidden;"><img loading="lazy" decoding="async" src="assets/img/training-field-stands.jpg" alt="Vinar&ograve;s CF Stadium turf field" style="opacity:1;object-fit:cover;object-position:center 75%;width:100%;height:100%;display:block;"></div>
-      <div style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(11,9,8,.55) 0%, rgba(11,9,8,.08) 42%, rgba(11,9,8,.08) 100%);"></div>
-      <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(20px,5vw,64px);">
-        <span class="lbl" style="color:#fff;font-size:clamp(15px,1.6vw,20px);text-shadow:0 2px 10px rgba(0,0,0,.9);">Training Field</span>
-        <p class="body small" style="color:rgba(255,255,255,.8);margin-top:.2rem;text-shadow:0 2px 8px rgba(0,0,0,.9);">Vinar&ograve;s CF Stadium &middot; Turf Field</p>
-      </div>
-    </div>
-    <div class="field-row" style="position:relative;flex:1;min-height:0;overflow:hidden;">
-      <div style="position:absolute;inset:0;overflow:hidden;"><img loading="lazy" decoding="async" src="assets/img/sant-jordi-stadium.jpg" alt="ETURE FC Sant Jordi Stadium" style="opacity:1;object-fit:cover;width:100%;height:100%;display:block;"></div>
-      <div style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(11,9,8,.55) 0%, rgba(11,9,8,.08) 42%, rgba(11,9,8,.08) 100%);"></div>
-      <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(20px,5vw,64px);">
-        <span class="lbl" style="color:#fff;font-size:clamp(15px,1.6vw,20px);text-shadow:0 2px 10px rgba(0,0,0,.9);">ETURE FC Sant Jordi Stadium</span>
-        <p class="body small" style="color:rgba(255,255,255,.8);margin-top:.2rem;text-shadow:0 2px 8px rgba(0,0,0,.9);">Grass Field</p>
-      </div>
-    </div>
-    <div class="field-row" style="position:relative;flex:1;min-height:0;overflow:hidden;">
-      <div style="position:absolute;inset:0;overflow:hidden;"><img loading="lazy" decoding="async" src="assets/img/la-jana-field.jpg" alt="La Jana Grass Training Field" style="opacity:1;object-fit:cover;width:100%;height:100%;display:block;"></div>
-      <div style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(11,9,8,.55) 0%, rgba(11,9,8,.08) 42%, rgba(11,9,8,.08) 100%);"></div>
-      <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(20px,5vw,64px);">
-        <span class="lbl" style="color:#fff;font-size:clamp(15px,1.6vw,20px);text-shadow:0 2px 10px rgba(0,0,0,.9);">La Jana Grass Training Field</span>
-      </div>
-    </div>
-    <div class="field-row" style="position:relative;flex:1;min-height:0;overflow:hidden;">
-      <div style="position:absolute;inset:0;overflow:hidden;"><img loading="lazy" decoding="async" src="assets/img/canet-field.jpg" alt="Canet Field" style="opacity:1;object-fit:cover;width:100%;height:100%;display:block;"></div>
-      <div style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(11,9,8,.55) 0%, rgba(11,9,8,.08) 42%, rgba(11,9,8,.08) 100%);"></div>
-      <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(20px,5vw,64px);">
-        <span class="lbl" style="color:#fff;font-size:clamp(15px,1.6vw,20px);text-shadow:0 2px 10px rgba(0,0,0,.9);">Canet Field</span>
-        <p class="body small" style="color:rgba(255,255,255,.8);margin-top:.2rem;text-shadow:0 2px 8px rgba(0,0,0,.9);">Grass Field</p>
-      </div>
+  <div class="pad has-rail" style="height:100%;display:flex;flex-direction:column;">
+    <p class="kick dkk">Where You Play</p>
+    <h2 class="h-display on-lt" style="font-size:clamp(24px,3.4vw,46px);margin-bottom:.2rem;">ETURE Soccer <span class="rd">Fields</span></h2>
+    <p class="body lt2 small" style="margin-bottom:.7rem;"><b>Two stadiums and two training fields</b> around the ETURE FC base on the
+    Mediterranean coast. Pick one to see it.</p>
+    <div class="tm-wrap">
+      <ul class="tm-grid" id="fieldGrid"></ul>
+      <div class="tm-gal" id="fieldGal"></div>
     </div>
   </div>
 </section>
@@ -1345,6 +1323,19 @@ const TOURS = [
    photos:['Tours/san-francisco-glens/01.jpg','Tours/san-francisco-glens/02.jpg','Tours/san-francisco-glens/03.jpg','Tours/san-francisco-glens/04.jpg','Tours/san-francisco-glens/05.jpg','Tours/san-francisco-glens/06.jpg','Tours/san-francisco-glens/07.jpg','Tours/san-francisco-glens/08.jpg','Tours/san-francisco-glens/09.jpg','Tours/san-francisco-glens/10.jpg','Tours/san-francisco-glens/11.jpg','Tours/san-francisco-glens/12.jpg','Tours/san-francisco-glens/13.jpg']},
 ];
 
+/* Where the football is played. One photograph each for now; the panel pages
+   through however many a field has, so more simply drop into photos. */
+const FIELDS = [
+  { name:'ETURE FC Sant Jordi Stadium', kind:'Stadium',        sub:'Natural grass',
+    photos:['assets/img/sant-jordi-stadium.jpg'] },
+  { name:'Vinar\u00f2s CF Stadium',      kind:'Stadium',        sub:'Turf field',
+    photos:['assets/img/training-field-stands.jpg'] },
+  { name:'La Jana Grass Training Field', kind:'Training field', sub:'Natural grass',
+    photos:['assets/img/la-jana-field.jpg'] },
+  { name:'Canet Field',                  kind:'Training field', sub:'Natural grass',
+    photos:['assets/img/canet-field.jpg'] },
+];
+
 const DESTINATIONS = [
   {city:'Barcelona', note:'Catalunya · LaLiga & Sagrada Família'},
   {city:'Valencia',  note:'Comunitat Valenciana · City of Arts & Sciences'},
@@ -1443,36 +1434,60 @@ const SLUG = (function(){
     <div class="opp"><p class="opp-name">${o.name}</p><span class="opp-note">${o.note}</span></div>`).join('');
 })();
 
-/* ── TEAM PICKER ─────────────────────────────────────
-   Each team is a button over the cover frame of its tour; the panel beside it
-   holds that tour's photographs. */
-(function(){
-  const g = document.getElementById('clientGrid'); if(!g) return;
-  g.innerHTML = TOURS.map((t,i) => `
-    <li class="tm" data-i="${i}" tabindex="0" role="button" aria-label="${t.name} \u2014 ${t.date}">
-      <img class="tm-shot" loading="lazy" decoding="async" src="Clientes/fotos/${t.slug}.jpg" alt="${t.name} on tour in Spain">
-      <span class="tm-shade"></span>
-      <span class="tm-crest"><img loading="lazy" decoding="async" src="Clientes/logos/${t.logo}" alt=""></span>
-      <span class="tm-txt"><em>${t.date.split(' ').pop()} &middot; ${t.kind}</em><b>${t.name}</b></span>
-    </li>`).join('');
-})();
+/* ── PICKERS ──────────────────────────────────────────
+   A grid of buttons, each over a photograph, driving the panel beside it. Two
+   slides use it: the teams and the fields. Each entry here says how to draw its
+   own cards, and what the panel should show for the card that is lit. */
+const PICKERS = {
+  clientGrid: {
+    gal: 'teamGal', rows: () => TOURS,
+    card: (t,i) => `
+      <li class="tm" data-i="${i}" tabindex="0" role="button" aria-label="${t.name} \u2014 ${t.date}">
+        <img class="tm-shot" loading="lazy" decoding="async" src="Clientes/fotos/${t.slug}.jpg" alt="${t.name} on tour in Spain">
+        <span class="tm-shade"></span>
+        <span class="tm-crest"><img loading="lazy" decoding="async" src="Clientes/logos/${t.logo}" alt=""></span>
+        <span class="tm-txt"><em>${t.date.split(' ').pop()} &middot; ${t.kind}</em><b>${t.name}</b></span>
+      </li>`,
+    show: t => ({ name:t.name, sub:`${t.date} &middot; ${t.cities}`, url:t.url,
+                  photos:t.photos, alt:`${t.name} on tour in Spain` })
+  },
+  fieldGrid: {
+    gal: 'fieldGal', rows: () => FIELDS,
+    card: (f,i) => `
+      <li class="tm" data-i="${i}" tabindex="0" role="button" aria-label="${f.name}">
+        <img class="tm-shot" loading="lazy" decoding="async" src="${f.photos[0]}" alt="${f.name}">
+        <span class="tm-shade"></span>
+        <span class="tm-txt"><em>${f.kind}</em><b>${f.name}</b></span>
+      </li>`,
+    show: f => ({ name:f.name, sub:f.sub, photos:f.photos, alt:f.name })
+  }
+};
+Object.keys(PICKERS).forEach(id => {
+  const g = document.getElementById(id);
+  if(g) g.innerHTML = PICKERS[id].rows().map(PICKERS[id].card).join('');
+});
 
 /* The panel: stage, caption, thumbnails. Rebuilt whole on every pick, so there is
-   no state to keep in step between one team and the next. */
-function teamShow(li){
-  const gal = document.getElementById('teamGal'), t = TOURS[+li.dataset.i];
-  if(!gal || !t) return;
-  const n = t.photos.length, pad = j => String(j).padStart(2,'0');
+   no state to keep in step between one subject and the next. A subject with a
+   single photograph gets no arrows, no strip and no counter: there is nowhere
+   for them to go. */
+function pickShow(li){
+  const grid = li.closest('.tm-grid'), p = PICKERS[grid && grid.id];
+  if(!p) return;
+  const gal = document.getElementById(p.gal), row = p.rows()[+li.dataset.i];
+  if(!gal || !row) return;
+  const it = p.show(row), n = it.photos.length, many = n > 1,
+        pad = j => String(j).padStart(2,'0');
   li.parentElement.querySelectorAll('.tm').forEach(x => x.classList.toggle('on', x === li));
   gal.innerHTML = `
-    <div class="tg-stage"><img alt="">
+    <div class="tg-stage"><img alt="">${many ? `
       <button type="button" class="tg-nav prev" aria-label="Previous photo">&lsaquo;</button>
-      <button type="button" class="tg-nav next" aria-label="Next photo">&rsaquo;</button></div>
-    <div class="tg-head"><b>${t.name}</b><span></span></div>
-    <div class="tg-sub"><span>${t.date} &middot; ${t.cities}</span>
-      <a href="${t.url}" target="_blank" rel="noopener">View online &#8599;</a></div>
-    <div class="tg-thumbs">${t.photos.map((src,j) =>
-      `<button type="button" aria-label="Photo ${j+1}"><img loading="lazy" decoding="async" src="${src}" alt=""></button>`).join('')}</div>`;
+      <button type="button" class="tg-nav next" aria-label="Next photo">&rsaquo;</button>` : ''}</div>
+    <div class="tg-head"><b>${it.name}</b><span></span></div>
+    <div class="tg-sub"><span>${it.sub}</span>${it.url ?
+      `<a href="${it.url}" target="_blank" rel="noopener">View online &#8599;</a>` : ''}</div>
+    ${many ? `<div class="tg-thumbs">${it.photos.map((src,j) =>
+      `<button type="button" aria-label="Photo ${j+1}"><img loading="lazy" decoding="async" src="${src}" alt=""></button>`).join('')}</div>` : ''}`;
   const img = gal.querySelector('.tg-stage img'),
         cnt = gal.querySelector('.tg-head > span'),
         th  = Array.from(gal.querySelectorAll('.tg-thumbs button'));
@@ -1481,16 +1496,18 @@ function teamShow(li){
     i = (j + n) % n;
     /* Restarting the fade needs the class gone and the layout read back. */
     img.classList.remove('in'); void img.offsetWidth;
-    img.src = t.photos[i];
-    img.alt = `${t.name} on tour in Spain \u2014 photo ${i+1} of ${n}`;
+    img.src = it.photos[i];
+    img.alt = many ? `${it.alt} \u2014 photo ${i+1} of ${n}` : it.alt;
     img.classList.add('in');
-    cnt.textContent = pad(i+1) + ' / ' + pad(n);
+    cnt.textContent = many ? pad(i+1) + ' / ' + pad(n) : '';
     th.forEach((b,m) => b.classList.toggle('on', m === i));
     const b = th[i];
     if(b) b.parentElement.scrollTo({ left:b.offsetLeft - b.parentElement.clientWidth/2 + b.offsetWidth/2, behavior:'smooth' });
   };
-  gal.querySelector('.prev').addEventListener('click', e => { e.stopPropagation(); go(i-1); });
-  gal.querySelector('.next').addEventListener('click', e => { e.stopPropagation(); go(i+1); });
+  if(many){
+    gal.querySelector('.prev').addEventListener('click', e => { e.stopPropagation(); go(i-1); });
+    gal.querySelector('.next').addEventListener('click', e => { e.stopPropagation(); go(i+1); });
+  }
   th.forEach((b,m) => b.addEventListener('click', () => go(m)));
   /* The deck itself swipes between slides, so the stage claims a sideways
      swipe of its own before the deck sees one. */
@@ -1500,27 +1517,29 @@ function teamShow(li){
   st.addEventListener('touchend', e => {
     if(sx === null) return;
     const dx = e.changedTouches[0].clientX - sx; sx = null;
-    if(Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
+    if(many && Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
   });
   go(0);
 }
-/* The panel holds the first team until someone picks another, and only once the
+/* A panel holds its first subject until someone picks another, and only once the
    slide is near enough to be worth the download (see updateFar). */
-function ensureTeamGal(){
-  const g = document.getElementById('clientGrid'); if(!g || g.dataset.built) return;
-  const first = g.querySelector('.tm'); if(!first) return;
-  g.dataset.built = '1';
-  teamShow(first);
+function ensureGals(s){
+  s.querySelectorAll('.tm-grid').forEach(g => {
+    if(g.dataset.built) return;
+    const first = g.querySelector('.tm'); if(!first) return;
+    g.dataset.built = '1';
+    pickShow(first);
+  });
 }
 document.addEventListener('click', e => {
   const li = e.target.closest('.tm-grid .tm'); if(!li) return;
-  teamShow(li);
+  pickShow(li);
   if(matchMedia('(max-width:860px)').matches)
     document.getElementById('teamGal').scrollIntoView({ behavior:'smooth', block:'nearest' });
 });
 document.addEventListener('keydown', e => {
   const li = e.target.closest && e.target.closest('.tm-grid .tm');
-  if(li && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); teamShow(li); }
+  if(li && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pickShow(li); }
 });
 
 /* ── DESTINATION GRID ───────────────────────────────── */
@@ -1783,7 +1802,7 @@ function updateFar(){
   SLIDES.forEach((s,i)=>{
     const near = Math.abs(i-cur) <= FAR_SPAN;
     s.classList.toggle('far', !near);
-    if(near && s.querySelector('.tm-grid')) ensureTeamGal();
+    if(near) ensureGals(s);
   });
 }
 let prevCur = cur;

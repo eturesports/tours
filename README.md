@@ -36,6 +36,13 @@ tira de miniaturas—. Antes eso eran siete diapositivas (un collage más una po
 tour destacado); ahora es una sola y las 24 fotos de cada tour, no dos, están a
 un clic. En móvil la rejilla y el panel se apilan.
 
+**ETURE Soccer Fields** usa ese mismo formato para los campos: rejilla 2×2 con
+los dos estadios y los dos campos de entrenamiento, y el elegido a tamaño grande
+al lado. Las dos diapositivas comparten el mismo motor (`PICKERS`, `pickShow`),
+así que lo que se arregle en una vale para la otra. Hoy cada campo tiene una sola
+foto, y por eso su panel sale sin flechas, sin contador y sin tira de miniaturas;
+en cuanto se añadan más fotos al array `FIELDS` aparecen solas.
+
 Del mismo deck vienen otros dos detalles de diseño: las listas llevan una raya
 roja fuera del texto en lugar de una raya gris dentro (clases `ul.dash` y
 `ul.tick`), y **Services** son tarjetas blancas flotando sobre una fotografía,
