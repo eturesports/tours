@@ -18,17 +18,28 @@ histórico de experiencias realizadas.
 
 | # | Sección | # | Sección |
 |---|---|---|---|
-| 01 | Portada | 12 | Friendly Opponents |
-| 02 | ETURE Spain Tours — qué hacemos | 13 | ETURE Soccer Fields |
-| 03 | Destinations | 14 | Training Facilities |
-| 04 | Teams We Have Hosted (los 8) | 15 | Accommodation |
-| 05 | Previous Experiences (collage) | 16 | Cultural Program |
-| 06–10 | Una sección por tour destacado | 17 | Services |
-| | (St. Louis City SC, ODP USYS, | 18 | Tour Formats |
-| | Creighton, Clemson, Clarkson) | 19 | How Pricing Works |
-| 11 | Sample Itinerary | 20 | Payment & Cancellation |
-| | | 21 | How It Works |
-| | | 22 | Contact |
+| 01 | Portada | 10 | Accommodation |
+| 02 | ETURE Spain Tours — qué hacemos | 11 | Cultural Program |
+| 03 | Destinations | 12 | Services |
+| 04 | Teams We Have Hosted | 13 | Tour Formats |
+| 05 | Sample Itinerary | 14 | How Pricing Works |
+| 06 | Football Program | 15 | Payment & Cancellation |
+| 07 | Friendly Opponents | 16 | How It Works |
+| 08 | ETURE Soccer Fields | 17 | Contact |
+| 09 | Training Facilities | | |
+
+**Teams We Have Hosted** es la diapositiva de los equipos y sigue el formato de
+`msoc.eturesports.com/#30`: a la izquierda una rejilla con los ocho programas, y
+al pulsar uno su tour llena el panel de la derecha —foto grande con flechas,
+nombre, contador `01 / 24`, fechas, ciudades, enlace a la galería online y una
+tira de miniaturas—. Antes eso eran siete diapositivas (un collage más una por
+tour destacado); ahora es una sola y las 24 fotos de cada tour, no dos, están a
+un clic. En móvil la rejilla y el panel se apilan.
+
+Del mismo deck vienen otros dos detalles de diseño: las listas llevan una raya
+roja fuera del texto en lugar de una raya gris dentro (clases `ul.dash` y
+`ul.tick`), y **Services** son tarjetas blancas flotando sobre una fotografía,
+con los títulos en rojo.
 
 ## El panel — `builder.html`
 

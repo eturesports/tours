@@ -162,6 +162,13 @@ body { font-family:var(--sans); overflow:hidden; -webkit-font-smoothing:antialia
 .hero .card { background:rgba(14,11,10,.42); border-color:rgba(255,255,255,.22); color:#fff;
   backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%); }
 .hero .card .body { color:rgba(255,255,255,.84); }
+/* A light panel on a photograph, as on the "what is included" page of
+   msoc.eturesports.com: the card carries the text, the photograph the slide. */
+.hero .card.on-lt { background:rgba(255,255,255,.94); border-color:rgba(255,255,255,.55); color:var(--dk);
+  backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 18px 46px rgba(0,0,0,.24); }
+.hero .card.on-lt .body { color:var(--g3); }
+.hero .card.on-lt:hover { border-color:rgba(159,27,32,.45); }
 .chip { display:inline-flex; align-items:center; font-family:var(--sans); font-weight:500;
   letter-spacing:.02em; text-transform:none; font-size:.75rem; padding:.5rem 1rem;
   border-radius:var(--radius); background:var(--ow); border:1px solid transparent; color:var(--dk); }
@@ -365,14 +372,19 @@ table.spec th { font-family:var(--sans); color:var(--red-l); text-transform:uppe
 .lt table.spec td { color:#33302D; border-bottom:1px solid var(--line-l); }
 .lt table.spec th { border-bottom:1px solid var(--line-l); }
 
-/* ---------- Lists ---------- */
-ul.dash { list-style:none; }
-ul.dash li { font-weight:300; font-size:clamp(13px,1.12vw,15.8px); line-height:1.6;
-  color:rgba(255,255,255,.85); padding-left:1.25em; position:relative; margin-bottom:.62rem; }
-ul.dash li::before { content:''; position:absolute; left:0; top:.62em; width:13px; height:2px; background:var(--red-l); border-radius:1px; }
-ul.dash li b { font-weight:600; color:var(--w); }
-.lt ul.dash li { color:#33302D; } .lt ul.dash li::before { background:var(--red); }
-.lt ul.dash li b { color:var(--dk); }
+/* ---------- Lists ----------
+   The mark is red and set outside the line, as on msoc.eturesports.com, so a
+   wrapped item still reads against one left edge instead of stepping in. Size
+   and colour are left to the .body class the list carries, so one list style
+   serves the light slides, the photo slides and the cards on top of them. */
+ul.dash, ul.tick { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+ul.dash li, ul.tick li { position:relative; padding-left:1.35em; }
+ul.dash li b, ul.tick li b { font-weight:600; }
+ul.dash li::before { content:''; position:absolute; left:0; top:.62em; width:13px; height:2px;
+  background:var(--red-l); border-radius:1px; }
+ul.tick li::before { content:'\2713'; position:absolute; left:0; top:0; font-weight:600; color:var(--red-l); }
+.lt ul.dash li::before, .card.on-lt ul.dash li::before { background:var(--red); }
+.lt ul.tick li::before, .card.on-lt ul.tick li::before { color:var(--red); }
 
 /* ---------- Grids ---------- */
 .g2 { display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,2.2vw,32px); }
@@ -697,25 +709,68 @@ ul.dash li b { font-weight:600; color:var(--w); }
 .lt .logo-word, .logo-word.on-lt { color:var(--dk); }
 .lt .logo-word b, .logo-word.on-lt b { color:var(--red); }
 
-/* ---------- Previous-experiences collage ----------
-   Two frames per showcase tour. Column flow puts a tour's pair in one column,
-   captioned frame on top; on phones the same DOM reflows to two per row, so a
-   pair still reads together. */
-.collage { display:grid; grid-template-columns:repeat(5,1fr); grid-template-rows:1.3fr 1fr;
-  grid-auto-flow:column; gap:clamp(5px,.6vw,9px); flex:1; min-height:0; }
-.collage figure { position:relative; margin:0; overflow:hidden; border-radius:18px;
-  background:var(--g1); }
-.collage img { width:100%; height:100%; object-fit:cover; display:block;
-  transition:transform .6s cubic-bezier(.2,.6,.3,1); }
-.collage figure:hover img { transform:scale(1.06); }
-.collage figcaption { position:absolute; left:0; right:0; bottom:0; padding:1.4rem .75rem .6rem;
-  font-family:var(--sans); font-weight:500; letter-spacing:.01em; font-size:.75rem; color:#fff;
-  background:linear-gradient(to top,rgba(8,7,6,.78),rgba(8,7,6,0)); }
-/* Phones: two even columns, so each tour's pair sits side by side instead of a
-   full-width tile leaving half a row empty underneath it. */
+/* ---------- Teams: a team is a button, its tour fills the panel beside it ----------
+   The format of the Program Fields page on msoc.eturesports.com. Eight tours used to
+   be a collage plus five slides of their own; here they are one slide you steer. */
+.tm-wrap { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);
+  gap:clamp(14px,1.8vw,26px); align-items:stretch; }
+.tm-grid { list-style:none; margin:0; padding:0; display:grid; min-height:0;
+  grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); gap:clamp(8px,1vw,14px); }
+.tm { position:relative; min-height:0; border-radius:18px; overflow:hidden; background:#111;
+  cursor:pointer; outline:none; transition:box-shadow .25s, transform .35s var(--ease-standard); }
+.tm-shot { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;
+  transition:transform .7s ease; }
+.tm:hover .tm-shot { transform:scale(1.05); }
+.tm-shade { position:absolute; inset:0;
+  background:linear-gradient(0deg, rgba(8,7,6,.88) 0%, rgba(8,7,6,.14) 54%, rgba(8,7,6,0) 100%); }
+.tm.on { box-shadow:0 0 0 3px var(--red), 0 10px 26px rgba(0,0,0,.18); }
+.tm:focus-visible { box-shadow:0 0 0 3px var(--dk); }
+.tm-crest { position:absolute; top:9px; right:9px; width:clamp(28px,2.6vw,38px); height:clamp(28px,2.6vw,38px);
+  background:#fff; border-radius:11px; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 10px rgba(0,0,0,.18); }
+.tm-crest img { max-width:76%; max-height:76%; object-fit:contain; }
+.tm-txt { position:absolute; left:0; right:0; bottom:0; padding:clamp(9px,1vw,14px); color:#fff;
+  display:flex; flex-direction:column; gap:.14rem; }
+.tm-txt em { font-style:normal; font:500 .625rem/1 var(--sans); letter-spacing:.08em;
+  text-transform:uppercase; color:rgba(255,255,255,.74); }
+.tm-txt b { font-family:var(--disp); font-weight:700; text-transform:uppercase; letter-spacing:-.02em;
+  font-size:clamp(13px,1.25vw,18px); line-height:1.04; }
+
+.tm-gal { display:flex; flex-direction:column; min-height:0; background:var(--w); border-radius:22px;
+  padding:12px; border:1px solid var(--line-l); box-shadow:0 10px 30px rgba(0,0,0,.08); }
+.tg-stage { position:relative; flex:1; min-height:0; border-radius:14px; overflow:hidden; background:var(--g1); }
+.tg-stage img { width:100%; height:100%; object-fit:cover; display:block; }
+.tg-stage img.in { animation:tgIn .45s ease; }
+@keyframes tgIn { from { opacity:.25; } to { opacity:1; } }
+.tg-nav { position:absolute; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%;
+  border:0; background:rgba(255,255,255,.92); color:var(--dk); font-size:22px; line-height:1; cursor:pointer;
+  display:grid; place-items:center; box-shadow:0 2px 10px rgba(0,0,0,.18); }
+.tg-nav.prev { left:10px; } .tg-nav.next { right:10px; }
+.tg-head { flex:none; display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:10px 4px 2px; }
+.tg-head b { font-family:var(--disp); font-weight:700; text-transform:uppercase; letter-spacing:-.02em;
+  font-size:clamp(16px,1.5vw,21px); line-height:1.05; color:var(--dk); }
+.tg-head span { flex:none; font:500 .72rem/1 var(--sans); letter-spacing:.06em; color:var(--g3);
+  font-variant-numeric:tabular-nums; }
+.tg-sub { flex:none; display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+  padding:0 4px 9px; font:300 .78rem/1.35 var(--sans); color:var(--g2); }
+.tg-sub a { flex:none; font-weight:500; font-size:.6875rem; letter-spacing:.02em; color:var(--red);
+  text-decoration:none; white-space:nowrap; }
+.tg-sub a:hover { text-decoration:underline; }
+.tg-thumbs { flex:none; display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin; padding-bottom:4px;
+  touch-action:pan-x; }
+.tg-thumbs button { flex:none; width:62px; aspect-ratio:3/2; padding:0; border:0; border-radius:8px;
+  overflow:hidden; cursor:pointer; opacity:.5; transition:opacity .2s, box-shadow .2s; background:var(--g1); }
+.tg-thumbs button.on { opacity:1; box-shadow:0 0 0 2px var(--red); }
+.tg-thumbs img { width:100%; height:100%; object-fit:cover; display:block; }
+/* Phones: the panel drops under the picker, and the stage takes a fixed shape
+   because the slide scrolls there instead of filling the screen. */
 @media (max-width:860px){
-  .collage { grid-template-columns:repeat(2,1fr); grid-template-rows:none;
-    grid-auto-rows:minmax(120px,19vh); grid-auto-flow:row; flex:none; min-height:auto; }
+  .tm-wrap { grid-template-columns:minmax(0,1fr); flex:none; min-height:auto; gap:14px; }
+  .tm-grid { grid-auto-rows:clamp(96px,27vw,140px); }
+  .tm { border-radius:14px; }
+  .tm-txt { padding:8px 9px; } .tm-txt b { font-size:14px; } .tm-txt em { font-size:.5rem; }
+  .tm-gal { border-radius:16px; padding:8px; }
+  .tg-stage { flex:none; aspect-ratio:3/2; }
 }
 
 /* ---------- Friendly opponents ---------- */
@@ -777,31 +832,13 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
   .cat-2col { grid-template-columns:1fr !important; align-content:start !important; align-items:start !important; gap:1.4rem !important; }
   .g4, .g3, .g2 { grid-template-columns:1fr 1fr !important; }
   .cat-route { grid-template-columns:1fr 1fr !important; gap:.9rem !important; }
-  #clientGrid, #hotelGrid { grid-template-rows:none !important; grid-auto-rows:minmax(210px,32vh) !important; }
-  .car-outer { flex:0 0 auto !important; height:58vh !important; }
+  #hotelGrid { grid-template-rows:none !important; grid-auto-rows:minmax(210px,32vh) !important; }
   .hud .sect { display:none; }
   .hud { max-width:calc(100vw - 24px); }
 }
 @media (max-width:560px){
   .g4, .g3, .g2 { grid-template-columns:1fr !important; }
 }
-
-/* ---------- Catalogue · experience cards & tour slides ---------- */
-.exp-card { position:relative; display:flex; flex-direction:column; min-height:0; overflow:hidden;
-  border-radius:22px; background:var(--w); border:1px solid var(--line-l); box-shadow:none;
-  transition:transform .35s var(--ease-standard), border-color .35s; }
-.exp-card:hover { transform:translateY(-4px); border-color:rgba(159,27,32,.35); }
-.exp-crest { position:absolute; top:10px; right:10px; width:clamp(34px,3.4vw,46px); height:clamp(34px,3.4vw,46px);
-  background:#fff; border-radius:14px; display:flex; align-items:center; justify-content:center;
-  box-shadow:0 2px 10px rgba(0,0,0,.12); }
-.exp-crest img { max-width:76%; max-height:76%; object-fit:contain; }
-.exp-year { position:absolute; top:11px; left:11px; font-family:var(--sans); font-weight:500;
-  letter-spacing:.02em; font-size:.6875rem; color:#fff; background:rgba(159,27,32,.92);
-  padding:.25rem .625rem; border-radius:999px; }
-.exp-name { font-family:var(--disp); font-weight:700; text-transform:uppercase; letter-spacing:-.02em;
-  color:#fff; line-height:1.02; font-size:clamp(.8125rem,1.35vw,1.1875rem); }
-.exp-meta { font-family:var(--sans); font-weight:300; color:rgba(255,255,255,.76);
-  font-size:.6875rem; margin-top:.28rem; line-height:1.4; }
 
 /* Destination tiles */
 .dest { background:var(--w); border:1px solid var(--line-l); border-radius:var(--radius);
@@ -890,30 +927,20 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
   </div>
 </section>
 
-<!-- 03 · TEAMS WE HAVE HOSTED -->
+<!-- 03 · TEAMS WE HAVE HOSTED — pick a team, its tour fills the panel beside it -->
 <section class="slide lt" data-name="Teams We Have Hosted" style="background:var(--paper);">
   <div class="rail lt"><span>Who We Work With</span></div>
   <div class="pad has-rail" style="height:100%;display:flex;flex-direction:column;">
     <p class="kick dkk">Track Record</p>
     <h2 class="h-display on-lt" style="font-size:clamp(24px,3.4vw,46px);margin-bottom:.2rem;">Teams We Have <span class="rd">Hosted</span></h2>
-    <p class="body lt2 small" style="margin-bottom:.9rem;">Every club, academy and university program ETURE Sports has welcomed to Spain.</p>
-    <div class="g4" id="clientGrid" style="flex:1;min-height:0;grid-template-rows:1fr 1fr;gap:clamp(10px,1.3vw,18px);"></div>
+    <p class="body lt2 small" style="margin-bottom:.7rem;"><b>Eight programmes since 2022</b> &mdash; an MLS club, NCAA universities,
+    a national ODP squad and youth academies. Pick one to see its tour.</p>
+    <div class="tm-wrap">
+      <ul class="tm-grid" id="clientGrid"></ul>
+      <div class="tm-gal" id="teamGal"></div>
+    </div>
   </div>
 </section>
-
-<!-- 04 · PREVIOUS EXPERIENCES (general gallery) -->
-<section class="slide lt" data-name="Previous Experiences" style="background:var(--ow);">
-  <div class="rail lt"><span>Previous Experiences</span></div>
-  <div class="pad has-rail" style="height:100%;display:flex;flex-direction:column;">
-    <p class="kick">Previous Experiences</p>
-    <h2 class="h-display" style="font-size:clamp(24px,3.4vw,46px);margin-bottom:.5rem;">Immersion &middot; History <span class="rd">&middot; Tradition</span></h2>
-    <p class="body small" style="margin-bottom:.7rem;">Two frames from each of the university programmes, MLS clubs and national squads we host.</p>
-    <div class="collage" id="collage"></div>
-  </div>
-</section>
-
-<!-- 05..12 · ONE SLIDE PER TOUR — injected by buildTourSlides() -->
-<div id="tourSlideAnchor" hidden></div>
 
 <!-- 14 · SAMPLE ITINERARY -->
 <section class="slide lt" data-name="Sample Itinerary" style="background:var(--w);">
@@ -923,7 +950,7 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
       <div>
         <p class="kick">Sample Itinerary</p>
         <h2 class="h-display" style="font-size:clamp(24px,3.4vw,46px);margin-bottom:.15rem;">Nine Days <span class="rd">on Tour</span></h2>
-        <p class="body small" style="max-width:720px;">Barcelona &rarr; Pe&ntilde;&iacute;scola &rarr; Valencia. A model route &mdash; yours is built around your dates, your squad and your objectives.</p>
+        <p class="body small" style="max-width:720px;"><b>Barcelona &rarr; Pe&ntilde;&iacute;scola &rarr; Valencia.</b> A model route &mdash; yours is built around your dates, your squad and your objectives.</p>
       </div>
       <div id="itinStats" style="display:flex;gap:clamp(13px,2vw,32px);flex-wrap:wrap;margin-bottom:.35rem;"></div>
     </div>
@@ -944,14 +971,14 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
     <div>
       <p class="kick">Football Program</p>
       <h2 class="h-display" style="font-size:clamp(26px,3.8vw,52px);">High-Quality <span class="rd">Competition</span></h2>
-      <ul class="body" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:.55rem;margin-top:.6rem;">
-        <li>&mdash;&ensp;Friendly matches against <b>semi-professional</b> and academy-level Spanish teams</li>
-        <li>&mdash;&ensp;Opponents from ETURE&rsquo;s network in Catalunya &amp; Comunitat Valenciana</li>
-        <li>&mdash;&ensp;Number of fixtures set with you &mdash; typically one match every 2 to 3 days</li>
-        <li>&mdash;&ensp;Level of opposition matched to your squad&rsquo;s age group and standard</li>
-        <li>&mdash;&ensp;Referees and match logistics fully organised by ETURE</li>
-        <li>&mdash;&ensp;VEO Camera 2 recording of all sessions and matches</li>
-        <li>&mdash;&ensp;Training equipment fully provided throughout the camp</li>
+      <ul class="body dash" style="gap:.55rem;margin-top:.6rem;">
+        <li>Friendly matches against <b>semi-professional</b> and academy-level Spanish teams</li>
+        <li>Opponents from ETURE&rsquo;s network in Catalunya &amp; Comunitat Valenciana</li>
+        <li>Number of fixtures set with you &mdash; typically one match every 2 to 3 days</li>
+        <li>Level of opposition matched to your squad&rsquo;s age group and standard</li>
+        <li>Referees and match logistics fully organised by ETURE</li>
+        <li>VEO Camera 2 recording of all sessions and matches</li>
+        <li>Training equipment fully provided throughout the camp</li>
       </ul>
       <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:1.2rem;">
         <span class="chip">Semi-Professional</span><span class="chip">Veo Camera 2</span><span class="chip">Referees Included</span><span class="chip">Level Matched</span>
@@ -971,7 +998,7 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
   <div class="pad has-rail" style="height:100%;display:flex;flex-direction:column;justify-content:center;">
     <p class="kick dkk">On Tour</p>
     <h2 class="h-display on-lt" style="font-size:clamp(24px,3.4vw,46px);margin-bottom:.2rem;">Friendly <span class="rd">Opponents</span></h2>
-    <p class="body lt2 small" style="max-width:880px;">Clubs ETURE has organised friendly matches against. Opposition is matched to your squad&rsquo;s
+    <p class="body lt2 small" style="max-width:880px;"><b>Clubs ETURE has organised friendly matches against.</b> Opposition is matched to your squad&rsquo;s
     age group and standard, and confirmed once the tour is booked.</p>
     <div class="opp-grid" id="oppGrid"></div>
   </div>
@@ -1027,13 +1054,13 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
     <div>
       <p class="kick">Training Facilities</p>
       <h2 class="h-display" style="font-size:clamp(26px,3.8vw,52px);">ETURE FC <span class="rd">Vinar&ograve;s</span></h2>
-      <ul class="body" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:.55rem;margin-top:.6rem;">
-        <li>&mdash;&ensp;4 natural grass pitches at the ETURE FC training complex &mdash; Panor&aacute;mica</li>
-        <li>&mdash;&ensp;Home of Toros FC &mdash; your Mediterranean base</li>
-        <li>&mdash;&ensp;Double training sessions with qualified ETURE coaching staff</li>
-        <li>&mdash;&ensp;ETURE tactical sessions &mdash; video analysis and match preparation</li>
-        <li>&mdash;&ensp;VEO Camera 2 recording of every session and match</li>
-        <li>&mdash;&ensp;Training equipment fully provided on site</li>
+      <ul class="body dash" style="gap:.55rem;margin-top:.6rem;">
+        <li>4 natural grass pitches at the ETURE FC training complex &mdash; Panor&aacute;mica</li>
+        <li>Home of Toros FC &mdash; your Mediterranean base</li>
+        <li>Double training sessions with qualified ETURE coaching staff</li>
+        <li>ETURE tactical sessions &mdash; video analysis and match preparation</li>
+        <li>VEO Camera 2 recording of every session and match</li>
+        <li>Training equipment fully provided on site</li>
       </ul>
       <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:1.2rem;">
         <span class="chip">ETURE Coaching</span><span class="chip">Tactical Sessions</span><span class="chip">Veo Camera 2</span>
@@ -1085,37 +1112,40 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
 </section>
 
 <!-- 19 · SERVICES -->
-<section class="slide lt" data-name="Services" style="background:var(--paper);">
-  <div class="rail lt"><span>Services Included</span></div>
-  <div class="pad has-rail" style="height:100%;display:flex;flex-direction:column;justify-content:center;">
-    <p class="kick dkk">What&rsquo;s Included</p>
-    <h2 class="h-display on-lt" style="font-size:clamp(26px,3.8vw,52px);margin-bottom:.6rem;">Services</h2>
+<section class="slide hero" data-name="Services" style="background:var(--dk);">
+  <div class="img-cover dim-lo">
+    <img loading="lazy" src="Fotos/_vsFCBarca_051524_-60.jpg" alt="A touring squad in a fixture against a Spanish club">
+  </div>
+  <div class="rail"><span>Services Included</span></div>
+  <div class="pad has-rail" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;">
+    <p class="kick">What&rsquo;s Included</p>
+    <h2 class="h-display" style="font-size:clamp(26px,3.8vw,52px);margin-bottom:.6rem;">Services</h2>
     <div class="g4">
       <div class="card on-lt"><span class="lbl" style="color:var(--red);">01</span>
-        <p class="h-mid" style="color:var(--dk);font-size:clamp(15px,1.5vw,20px);margin:.3rem 0 .5rem;">Accommodation &amp; Board</p>
-        <ul class="body lt2 small" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:.3rem;">
-          <li>&mdash;&ensp;Full board (breakfast, lunch &amp; dinner)</li><li>&mdash;&ensp;4&#9733; hotels as standard &middot; 5&#9733; on request</li>
-          <li>&mdash;&ensp;Double rooms throughout</li><li>&mdash;&ensp;Single rooms for staff on request</li>
-          <li>&mdash;&ensp;Companion package for travelling parents</li></ul></div>
+        <p class="h-mid" style="color:var(--red);font-size:clamp(15px,1.5vw,20px);margin:.3rem 0 .5rem;">Accommodation &amp; Board</p>
+        <ul class="body lt2 small dash" style="gap:.3rem;">
+          <li>Full board (breakfast, lunch &amp; dinner)</li><li>4&#9733; hotels as standard &middot; 5&#9733; on request</li>
+          <li>Double rooms throughout</li><li>Single rooms for staff on request</li>
+          <li>Companion package for travelling parents</li></ul></div>
       <div class="card on-lt"><span class="lbl" style="color:var(--red);">02</span>
-        <p class="h-mid" style="color:var(--dk);font-size:clamp(15px,1.5vw,20px);margin:.3rem 0 .5rem;">Football &amp; Training</p>
-        <ul class="body lt2 small" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:.3rem;">
-          <li>&mdash;&ensp;Friendly matches vs. Spanish clubs + referees</li><li>&mdash;&ensp;Natural grass pitches &mdash; ETURE FC complex</li>
-          <li>&mdash;&ensp;ETURE qualified coaching staff</li><li>&mdash;&ensp;ETURE tactical sessions &amp; video analysis</li>
-          <li>&mdash;&ensp;VEO Camera 2 recording &middot; equipment provided</li></ul></div>
+        <p class="h-mid" style="color:var(--red);font-size:clamp(15px,1.5vw,20px);margin:.3rem 0 .5rem;">Football &amp; Training</p>
+        <ul class="body lt2 small dash" style="gap:.3rem;">
+          <li>Friendly matches vs. Spanish clubs + referees</li><li>Natural grass pitches &mdash; ETURE FC complex</li>
+          <li>ETURE qualified coaching staff</li><li>ETURE tactical sessions &amp; video analysis</li>
+          <li>VEO Camera 2 recording &middot; equipment provided</li></ul></div>
       <div class="card on-lt"><span class="lbl" style="color:var(--red);">03</span>
-        <p class="h-mid" style="color:var(--dk);font-size:clamp(15px,1.5vw,20px);margin:.3rem 0 .5rem;">Cultural Activities</p>
-        <ul class="body lt2 small" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:.3rem;">
-          <li>&mdash;&ensp;LaLiga Stadium Tours</li><li>&mdash;&ensp;LaLiga live match (subject to fixtures)</li>
-          <li>&mdash;&ensp;Landmark visits on your route</li><li>&mdash;&ensp;City guided tours with local guides</li></ul></div>
+        <p class="h-mid" style="color:var(--red);font-size:clamp(15px,1.5vw,20px);margin:.3rem 0 .5rem;">Cultural Activities</p>
+        <ul class="body lt2 small dash" style="gap:.3rem;">
+          <li>LaLiga Stadium Tours</li><li>LaLiga live match (subject to fixtures)</li>
+          <li>Landmark visits on your route</li><li>City guided tours with local guides</li></ul></div>
       <div class="card on-lt"><span class="lbl" style="color:var(--red);">04</span>
-        <p class="h-mid" style="color:var(--dk);font-size:clamp(15px,1.5vw,20px);margin:.3rem 0 .5rem;">Logistics &amp; Insurance</p>
-        <ul class="body lt2 small" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:.3rem;">
-          <li>&mdash;&ensp;Airport pick-up &amp; drop-off</li><li>&mdash;&ensp;Private team bus &mdash; full trip duration</li>
-          <li>&mdash;&ensp;All inter-city transfers included</li><li>&mdash;&ensp;Full travel &amp; medical insurance package</li>
-          <li>&mdash;&ensp;ETURE coordinator on-site throughout</li></ul></div>
+        <p class="h-mid" style="color:var(--red);font-size:clamp(15px,1.5vw,20px);margin:.3rem 0 .5rem;">Logistics &amp; Insurance</p>
+        <ul class="body lt2 small dash" style="gap:.3rem;">
+          <li>Airport pick-up &amp; drop-off</li><li>Private team bus &mdash; full trip duration</li>
+          <li>All inter-city transfers included</li><li>Full travel &amp; medical insurance package</li>
+          <li>ETURE coordinator on-site throughout</li></ul></div>
     </div>
-    <p class="body lt2 small" style="margin-top:1rem;font-style:italic;">* Flights are not included in ETURE tour packages.</p>
+    <p class="body small" style="margin-top:1rem;font-style:italic;">* Flights are not included in ETURE tour packages.</p>
   </div>
 </section>
 
@@ -1125,7 +1155,7 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
   <div class="pad has-rail" style="height:100%;display:flex;flex-direction:column;justify-content:center;">
     <p class="kick dkk">Starting Points</p>
     <h2 class="h-display on-lt" style="font-size:clamp(26px,3.8vw,52px);margin-bottom:.2rem;">Tour <span class="rd">Formats</span></h2>
-    <p class="body lt2 small" style="max-width:900px;margin-bottom:clamp(12px,2vh,22px);">Four starting points, each fully configurable. Most groups end up with a blend &mdash;
+    <p class="body lt2 small" style="max-width:900px;margin-bottom:clamp(12px,2vh,22px);"><b>Four starting points, each fully configurable.</b> Most groups end up with a blend &mdash;
     the format simply sets the balance between competition, training load and culture.</p>
     <div class="g4">
       <div class="card on-lt"><span class="lbl" style="color:var(--red);">01</span>
@@ -1158,29 +1188,29 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
       <div id="priceLead"><p class="body lt2" style="margin-top:.6rem;">There is no fixed price list. Every tour is quoted per participant once we know the shape of the trip &mdash;
       and the quote is broken down line by line, so you can see exactly what each element costs before you commit.</p></div>
       <p class="lbl" style="color:var(--g2);margin-top:1.4rem;">What drives the price</p>
-      <ul class="body lt2 small" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem;">
-        <li>&mdash;&ensp;Number of nights in Spain</li>
-        <li>&mdash;&ensp;Squad size, staff and travelling companions</li>
-        <li>&mdash;&ensp;Hotel category (4&#9733; standard &middot; 5&#9733; on request)</li>
-        <li>&mdash;&ensp;Number of cities on the route</li>
-        <li>&mdash;&ensp;Number and level of the friendly matches</li>
-        <li>&mdash;&ensp;Cultural programme and LaLiga tickets</li>
+      <ul class="body lt2 small dash" style="gap:.4rem;margin-top:.6rem;">
+        <li>Number of nights in Spain</li>
+        <li>Squad size, staff and travelling companions</li>
+        <li>Hotel category (4&#9733; standard &middot; 5&#9733; on request)</li>
+        <li>Number of cities on the route</li>
+        <li>Number and level of the friendly matches</li>
+        <li>Cultural programme and LaLiga tickets</li>
       </ul>
       <p class="body lt2 small" style="margin-top:1rem;font-style:italic;">* Flights not included. Companion rates are quoted separately for coaches and travelling parents.</p>
     </div>
     <div>
       <p class="lbl" style="color:var(--dk);border-bottom:1px solid var(--line-l);padding-bottom:.7rem;">Always included in an ETURE tour</p>
-      <ul class="body lt2 small" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:.45rem;margin-top:.9rem;">
-        <li>&#10003;&ensp;Full board accommodation &middot; 4&#9733; minimum &middot; double rooms</li>
-        <li>&#10003;&ensp;All transportation &mdash; airport pick-up, inter-city transfers, private bus, drop-off</li>
-        <li>&#10003;&ensp;Friendly matches vs. Spanish clubs + referees and match logistics</li>
-        <li>&#10003;&ensp;ETURE coaching staff, tactical sessions &amp; training equipment</li>
-        <li>&#10003;&ensp;VEO Camera 2 recording of all sessions and matches</li>
-        <li>&#10003;&ensp;LaLiga Stadium Tours on your route</li>
-        <li>&#10003;&ensp;City guided tours and landmark visits</li>
-        <li>&#10003;&ensp;LaLiga live match ticket (subject to fixtures)</li>
-        <li>&#10003;&ensp;Full travel &amp; medical insurance package</li>
-        <li>&#10003;&ensp;ETURE coordinator on the ground throughout</li>
+      <ul class="body lt2 small tick" style="gap:.45rem;margin-top:.9rem;">
+        <li>Full board accommodation &middot; 4&#9733; minimum &middot; double rooms</li>
+        <li>All transportation &mdash; airport pick-up, inter-city transfers, private bus, drop-off</li>
+        <li>Friendly matches vs. Spanish clubs + referees and match logistics</li>
+        <li>ETURE coaching staff, tactical sessions &amp; training equipment</li>
+        <li>VEO Camera 2 recording of all sessions and matches</li>
+        <li>LaLiga Stadium Tours on your route</li>
+        <li>City guided tours and landmark visits</li>
+        <li>LaLiga live match ticket (subject to fixtures)</li>
+        <li>Full travel &amp; medical insurance package</li>
+        <li>ETURE coordinator on the ground throughout</li>
       </ul>
     </div>
   </div>
@@ -1255,7 +1285,7 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
     </div>
     <div>
       <p class="lbl" style="border-bottom:1px solid var(--line-l);padding-bottom:.7rem;">Next Steps</p>
-      <ul class="body" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:.8rem;margin-top:1rem;">
+      <ul class="body dash" style="gap:.8rem;margin-top:1rem;">
         <li><span style="color:var(--red-l);">&rarr;</span>&ensp;Share your dates, squad size and objectives</li>
         <li><span style="color:var(--red-l);">&rarr;</span>&ensp;Book a call with the ETURE tours team</li>
         <li><span style="color:var(--red-l);">&rarr;</span>&ensp;Receive your itinerary and line-by-line budget</li>
@@ -1281,19 +1311,19 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
 </div>
 <script>
 const TOURS = [
-  {slug:'stlouis', showcase:true, logo:'stlouis.png', name:'St. Louis City SC', kind:'MLS Club',
+  {slug:'stlouis', logo:'stlouis.png', name:'St. Louis City SC', kind:'MLS Club',
    cities:'Barcelona · Vinaròs · Valencia', date:'February 2026',
    url:'https://www.eturesports.com/eture-tours/st.-louis-city-sc',
    photos:['Tours/st.-louis-city-sc/01.jpg','Tours/st.-louis-city-sc/02.jpg','Tours/st.-louis-city-sc/03.jpg','Tours/st.-louis-city-sc/04.jpg','Tours/st.-louis-city-sc/05.jpg','Tours/st.-louis-city-sc/06.jpg','Tours/st.-louis-city-sc/07.jpg','Tours/st.-louis-city-sc/08.jpg','Tours/st.-louis-city-sc/09.jpg','Tours/st.-louis-city-sc/10.jpg','Tours/st.-louis-city-sc/11.jpg','Tours/st.-louis-city-sc/12.jpg','Tours/st.-louis-city-sc/13.jpg','Tours/st.-louis-city-sc/14.jpg','Tours/st.-louis-city-sc/15.jpg','Tours/st.-louis-city-sc/16.jpg','Tours/st.-louis-city-sc/17.jpg','Tours/st.-louis-city-sc/18.jpg','Tours/st.-louis-city-sc/19.jpg','Tours/st.-louis-city-sc/20.jpg','Tours/st.-louis-city-sc/21.jpg','Tours/st.-louis-city-sc/22.jpg','Tours/st.-louis-city-sc/23.jpg','Tours/st.-louis-city-sc/24.jpg']},
-  {slug:'odp', showcase:true, logo:'odp.png', name:'ODP USYS', kind:'US Youth Soccer ODP',
+  {slug:'odp', logo:'odp.png', name:'ODP USYS', kind:'US Youth Soccer ODP',
    cities:'Barcelona · Valencia · Peñíscola · Vinaròs', date:'April 2025',
    url:'https://www.eturesports.com/eture-tours/odp-usys',
    photos:['Tours/odp-usys/01.jpg','Tours/odp-usys/02.jpg','Tours/odp-usys/03.jpg','Tours/odp-usys/04.jpg','Tours/odp-usys/05.jpg','Tours/odp-usys/06.jpg','Tours/odp-usys/07.jpg','Tours/odp-usys/08.jpg','Tours/odp-usys/09.jpg','Tours/odp-usys/10.jpg','Tours/odp-usys/11.jpg','Tours/odp-usys/12.jpg','Tours/odp-usys/13.jpg','Tours/odp-usys/14.jpg','Tours/odp-usys/15.jpg','Tours/odp-usys/16.jpg','Tours/odp-usys/17.jpg','Tours/odp-usys/18.jpg','Tours/odp-usys/19.jpg','Tours/odp-usys/20.jpg','Tours/odp-usys/21.jpg','Tours/odp-usys/22.jpg','Tours/odp-usys/23.jpg']},
-  {slug:'creighton', showcase:true, logo:'creighton.png', name:'Creighton University', kind:'University Program',
+  {slug:'creighton', logo:'creighton.png', name:'Creighton University', kind:'University Program',
    cities:'Madrid · Barcelona · Valencia', date:'May 2024',
    url:'https://www.eturesports.com/eture-tours/creighton-university',
    photos:['Tours/creighton-university/01.jpg','Tours/creighton-university/02.jpg','Tours/creighton-university/03.jpg','Tours/creighton-university/04.jpg','Tours/creighton-university/05.jpg','Tours/creighton-university/06.jpg','Tours/creighton-university/07.jpg','Tours/creighton-university/08.jpg','Tours/creighton-university/09.jpg','Tours/creighton-university/10.jpg','Tours/creighton-university/11.jpg','Tours/creighton-university/12.jpg','Tours/creighton-university/13.jpg','Tours/creighton-university/14.jpg','Tours/creighton-university/15.jpg','Tours/creighton-university/16.jpg','Tours/creighton-university/17.jpg','Tours/creighton-university/18.jpg','Tours/creighton-university/19.jpg','Tours/creighton-university/20.jpg','Tours/creighton-university/21.jpg','Tours/creighton-university/22.jpg','Tours/creighton-university/23.jpg','Tours/creighton-university/24.jpg','Tours/creighton-university/25.jpg','Tours/creighton-university/26.jpg']},
-  {slug:'clemson', showcase:true, logo:'clemson.png', name:'Clemson University', kind:'University Program',
+  {slug:'clemson', logo:'clemson.png', name:'Clemson University', kind:'University Program',
    cities:'Madrid · Barcelona · Peñíscola · Valencia', date:'May 2024',
    url:'https://www.eturesports.com/eture-tours/clemson-university',
    photos:['Tours/clemson-university/01.jpg','Tours/clemson-university/02.jpg','Tours/clemson-university/03.jpg','Tours/clemson-university/04.jpg','Tours/clemson-university/05.jpg','Tours/clemson-university/06.jpg','Tours/clemson-university/07.jpg','Tours/clemson-university/08.jpg','Tours/clemson-university/09.jpg','Tours/clemson-university/10.jpg','Tours/clemson-university/11.jpg','Tours/clemson-university/12.jpg','Tours/clemson-university/13.jpg','Tours/clemson-university/14.jpg','Tours/clemson-university/15.jpg','Tours/clemson-university/16.jpg','Tours/clemson-university/17.jpg','Tours/clemson-university/18.jpg','Tours/clemson-university/19.jpg']},
@@ -1301,7 +1331,7 @@ const TOURS = [
    cities:'Barcelona · Valencia · Peñíscola', date:'July 2023',
    url:'https://www.eturesports.com/eture-tours/mustang-soccer',
    photos:['Tours/mustang-soccer/01.jpg','Tours/mustang-soccer/02.jpg','Tours/mustang-soccer/03.jpg','Tours/mustang-soccer/04.jpg','Tours/mustang-soccer/05.jpg','Tours/mustang-soccer/06.jpg','Tours/mustang-soccer/07.jpg','Tours/mustang-soccer/08.jpg','Tours/mustang-soccer/09.jpg','Tours/mustang-soccer/10.jpg','Tours/mustang-soccer/11.jpg','Tours/mustang-soccer/12.jpg','Tours/mustang-soccer/13.jpg','Tours/mustang-soccer/14.jpg','Tours/mustang-soccer/15.jpg','Tours/mustang-soccer/16.jpg','Tours/mustang-soccer/17.jpg']},
-  {slug:'clarkson', showcase:true, logo:'clarkson.png', name:'Clarkson University', kind:'University Program',
+  {slug:'clarkson', logo:'clarkson.png', name:'Clarkson University', kind:'University Program',
    cities:'El Saler · Valencia', date:'April 2023',
    url:'https://www.eturesports.com/eture-tours/clarkson-university',
    photos:['Tours/clarkson-university/01.jpg','Tours/clarkson-university/02.jpg','Tours/clarkson-university/03.jpg','Tours/clarkson-university/04.jpg','Tours/clarkson-university/05.jpg','Tours/clarkson-university/06.jpg','Tours/clarkson-university/07.jpg','Tours/clarkson-university/08.jpg','Tours/clarkson-university/09.jpg','Tours/clarkson-university/10.jpg','Tours/clarkson-university/11.jpg','Tours/clarkson-university/12.jpg','Tours/clarkson-university/13.jpg']},
@@ -1406,63 +1436,6 @@ const SLUG = (function(){
   return /^[a-z0-9][a-z0-9-]*$/i.test(last) ? last.toLowerCase() : null;
 })();
 
-/* The full list above is the track record; only the showcase tours — the
-   university programmes, the MLS club and the national ODP squad — get a
-   gallery section and a place in the collage. */
-const SHOWCASE = TOURS.filter(t => t.showcase);
-
-/* ── TOUR SLIDES ─────────────────────────────────────
-   One gallery slide per showcase tour, injected in place of the anchor so the
-   deck engine below can keep deriving its section list straight from the DOM. */
-(function buildTourSlides(){
-  const anchor = document.getElementById('tourSlideAnchor'); if(!anchor) return;
-  const frag = document.createDocumentFragment();
-  SHOWCASE.forEach(t => {
-    const s = document.createElement('section');
-    s.className = 'slide lt';
-    s.style.background = 'var(--paper)';
-    s.setAttribute('data-name', `${t.name} · Spain Tour`);
-    s.innerHTML = `
-  <div class="rail lt"><span>${t.name} &middot; Spain Tour</span></div>
-  <div class="pad has-rail" style="height:100%;display:flex;flex-direction:column;">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;flex-wrap:wrap;">
-      <div>
-        <p class="kick">${t.date} &middot; ${t.kind}</p>
-        <h2 class="h-display" style="font-size:clamp(24px,3.4vw,46px);margin-bottom:.2rem;">${t.name}</h2>
-        <p class="body small">${t.cities}</p>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.45rem;margin-bottom:.7rem;">
-        <div style="width:clamp(48px,5vw,68px);height:clamp(48px,5vw,68px);background:#fff;border:1px solid var(--line-l);border-radius:16px;display:flex;align-items:center;justify-content:center;">
-          <img loading="lazy" src="Clientes/logos/${t.logo}" alt="${t.name}" style="max-width:76%;max-height:76%;object-fit:contain;">
-        </div>
-        <a href="${t.url}" target="_blank" rel="noopener" class="lbl" style="color:var(--red);text-decoration:none;font-size:.6875rem;white-space:nowrap;">View online &#8599;</a>
-      </div>
-    </div>
-    <div class="car-outer" style="position:relative;flex:1;min-height:0;overflow:hidden;cursor:grab;border-radius:12px;margin-top:.6rem;">
-      <div class="car-track" style="display:flex;height:100%;gap:4px;will-change:transform;"></div>
-    </div>
-  </div>`;
-    s.querySelector('.car-track')._photos = t.photos;
-    frag.appendChild(s);
-  });
-  anchor.replaceWith(frag);
-})();
-
-/* ── PREVIOUS-EXPERIENCES COLLAGE ───────────────────── */
-(function(){
-  const g = document.getElementById('collage'); if(!g) return;
-  g.innerHTML = SHOWCASE.flatMap(t => {
-    /* First frame and one from the middle, so the pair is not two near-identical
-       shots from the same moment of the tour. */
-    const picks = [t.photos[0], t.photos[Math.floor(t.photos.length/2)]];
-    return picks.map((src,i) => `
-      <figure>
-        <img loading="lazy" src="${src}" alt="${t.name} on tour in Spain">
-        ${i===0?`<figcaption>${t.name}</figcaption>`:''}
-      </figure>`);
-  }).join('');
-})();
-
 /* ── FRIENDLY OPPONENTS ─────────────────────────────── */
 (function(){
   const g = document.getElementById('oppGrid'); if(!g) return;
@@ -1470,24 +1443,85 @@ const SHOWCASE = TOURS.filter(t => t.showcase);
     <div class="opp"><p class="opp-name">${o.name}</p><span class="opp-note">${o.note}</span></div>`).join('');
 })();
 
-/* ── CLIENT GRID ────────────────────────────────────── */
+/* ── TEAM PICKER ─────────────────────────────────────
+   Each team is a button over the cover frame of its tour; the panel beside it
+   holds that tour's photographs. */
 (function(){
   const g = document.getElementById('clientGrid'); if(!g) return;
-  g.innerHTML = TOURS.map(t => `
-    <article class="exp-card">
-      <div style="position:relative;flex:1;min-height:0;overflow:hidden;">
-        <img loading="lazy" src="Clientes/fotos/${t.slug}.jpg" alt="${t.name} on tour in Spain"
-             style="width:100%;height:100%;object-fit:cover;display:block;">
-        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(8,7,6,.9) 0%,rgba(8,7,6,.28) 48%,rgba(8,7,6,.05) 100%);"></div>
-        <span class="exp-year">${t.date.split(' ').pop()}</span>
-        <div class="exp-crest"><img loading="lazy" src="Clientes/logos/${t.logo}" alt="${t.name}"></div>
-        <div style="position:absolute;left:0;right:0;bottom:0;padding:.7rem .8rem;">
-          <p class="exp-name">${t.name}</p>
-          <p class="exp-meta">${t.date} &middot; ${t.cities}</p>
-        </div>
-      </div>
-    </article>`).join('');
+  g.innerHTML = TOURS.map((t,i) => `
+    <li class="tm" data-i="${i}" tabindex="0" role="button" aria-label="${t.name} \u2014 ${t.date}">
+      <img class="tm-shot" loading="lazy" decoding="async" src="Clientes/fotos/${t.slug}.jpg" alt="${t.name} on tour in Spain">
+      <span class="tm-shade"></span>
+      <span class="tm-crest"><img loading="lazy" decoding="async" src="Clientes/logos/${t.logo}" alt=""></span>
+      <span class="tm-txt"><em>${t.date.split(' ').pop()} &middot; ${t.kind}</em><b>${t.name}</b></span>
+    </li>`).join('');
 })();
+
+/* The panel: stage, caption, thumbnails. Rebuilt whole on every pick, so there is
+   no state to keep in step between one team and the next. */
+function teamShow(li){
+  const gal = document.getElementById('teamGal'), t = TOURS[+li.dataset.i];
+  if(!gal || !t) return;
+  const n = t.photos.length, pad = j => String(j).padStart(2,'0');
+  li.parentElement.querySelectorAll('.tm').forEach(x => x.classList.toggle('on', x === li));
+  gal.innerHTML = `
+    <div class="tg-stage"><img alt="">
+      <button type="button" class="tg-nav prev" aria-label="Previous photo">&lsaquo;</button>
+      <button type="button" class="tg-nav next" aria-label="Next photo">&rsaquo;</button></div>
+    <div class="tg-head"><b>${t.name}</b><span></span></div>
+    <div class="tg-sub"><span>${t.date} &middot; ${t.cities}</span>
+      <a href="${t.url}" target="_blank" rel="noopener">View online &#8599;</a></div>
+    <div class="tg-thumbs">${t.photos.map((src,j) =>
+      `<button type="button" aria-label="Photo ${j+1}"><img loading="lazy" decoding="async" src="${src}" alt=""></button>`).join('')}</div>`;
+  const img = gal.querySelector('.tg-stage img'),
+        cnt = gal.querySelector('.tg-head > span'),
+        th  = Array.from(gal.querySelectorAll('.tg-thumbs button'));
+  let i = 0;
+  const go = j => {
+    i = (j + n) % n;
+    /* Restarting the fade needs the class gone and the layout read back. */
+    img.classList.remove('in'); void img.offsetWidth;
+    img.src = t.photos[i];
+    img.alt = `${t.name} on tour in Spain \u2014 photo ${i+1} of ${n}`;
+    img.classList.add('in');
+    cnt.textContent = pad(i+1) + ' / ' + pad(n);
+    th.forEach((b,m) => b.classList.toggle('on', m === i));
+    const b = th[i];
+    if(b) b.parentElement.scrollTo({ left:b.offsetLeft - b.parentElement.clientWidth/2 + b.offsetWidth/2, behavior:'smooth' });
+  };
+  gal.querySelector('.prev').addEventListener('click', e => { e.stopPropagation(); go(i-1); });
+  gal.querySelector('.next').addEventListener('click', e => { e.stopPropagation(); go(i+1); });
+  th.forEach((b,m) => b.addEventListener('click', () => go(m)));
+  /* The deck itself swipes between slides, so the stage claims a sideways
+     swipe of its own before the deck sees one. */
+  let sx = null;
+  const st = gal.querySelector('.tg-stage');
+  st.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
+  st.addEventListener('touchend', e => {
+    if(sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if(Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
+  });
+  go(0);
+}
+/* The panel holds the first team until someone picks another, and only once the
+   slide is near enough to be worth the download (see updateFar). */
+function ensureTeamGal(){
+  const g = document.getElementById('clientGrid'); if(!g || g.dataset.built) return;
+  const first = g.querySelector('.tm'); if(!first) return;
+  g.dataset.built = '1';
+  teamShow(first);
+}
+document.addEventListener('click', e => {
+  const li = e.target.closest('.tm-grid .tm'); if(!li) return;
+  teamShow(li);
+  if(matchMedia('(max-width:860px)').matches)
+    document.getElementById('teamGal').scrollIntoView({ behavior:'smooth', block:'nearest' });
+});
+document.addEventListener('keydown', e => {
+  const li = e.target.closest && e.target.closest('.tm-grid .tm');
+  if(li && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); teamShow(li); }
+});
 
 /* ── DESTINATION GRID ───────────────────────────────── */
 function buildDestinations(){
@@ -1749,7 +1783,7 @@ function updateFar(){
   SLIDES.forEach((s,i)=>{
     const near = Math.abs(i-cur) <= FAR_SPAN;
     s.classList.toggle('far', !near);
-    if(near) s.querySelectorAll('.car-track').forEach(ensureCarousel);
+    if(near && s.querySelector('.tm-grid')) ensureTeamGal();
   });
 }
 let prevCur = cur;
@@ -1804,7 +1838,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight')go(1); if(e.key
 
 /* touch swipe */
 let tx=null,ty=null,tLock=null;
-document.addEventListener('touchstart',e=>{ if(e.target.closest('.car-outer,#scrub'))return; tx=e.touches[0].clientX; ty=e.touches[0].clientY; tLock=null; },{passive:true});
+document.addEventListener('touchstart',e=>{ if(e.target.closest('.tg-stage,.tg-thumbs,#scrub'))return; tx=e.touches[0].clientX; ty=e.touches[0].clientY; tLock=null; },{passive:true});
 document.addEventListener('touchmove',e=>{ if(tx===null)return; const dx=e.touches[0].clientX-tx, dy=e.touches[0].clientY-ty;
   if(tLock===null && (Math.abs(dx)>8||Math.abs(dy)>8)) tLock = Math.abs(dx)>Math.abs(dy)?'x':'y'; },{passive:true});
 document.addEventListener('touchend',e=>{ if(tx===null)return; const dx=e.changedTouches[0].clientX-tx;
@@ -1812,7 +1846,7 @@ document.addEventListener('touchend',e=>{ if(tx===null)return; const dx=e.change
 
 /* mouse drag on deck */
 let mx=null,mDragging=false;
-deck.addEventListener('mousedown',e=>{ if(e.target.closest('.car-outer,#scrub,a,button'))return; mx=e.clientX; mDragging=true; deck.classList.add('dragging'); });
+deck.addEventListener('mousedown',e=>{ if(e.target.closest('.tg-stage,.tg-thumbs,#scrub,a,button,.tm'))return; mx=e.clientX; mDragging=true; deck.classList.add('dragging'); });
 document.addEventListener('mouseup',e=>{ if(!mDragging)return; mDragging=false; deck.classList.remove('dragging');
   const dx=e.clientX-mx; if(Math.abs(dx)>70) go(dx<0?1:-1); mx=null; });
 
@@ -1825,42 +1859,6 @@ document.addEventListener('mouseup',e=>{ if(!mDragging)return; mDragging=false; 
   document.addEventListener('mouseup',()=>c.classList.remove('pressed'));
 })();
 
-/* ── TOUR GALLERY CAROUSELS ─────────────────────────
-   Eight galleries share this page, so a track only mounts its images once its
-   slide comes inside the navigation window (see updateFar). */
-function ensureCarousel(track){
-  if(track.dataset.built) return;
-  const PHOTOS = track._photos; if(!PHOTOS || !PHOTOS.length) return;
-  track.dataset.built = '1';
-  const outer = track.parentElement;
-  function build(){ PHOTOS.forEach(src=>{
-    const cell=document.createElement('div');
-    cell.style.cssText='flex:0 0 auto;aspect-ratio:3/5;height:100%;position:relative;overflow:hidden;border-radius:18px;background:var(--g1);';
-    const img=document.createElement('img'); img.src=src; img.alt='ETURE tour in Spain'; img.loading='lazy';
-    img.style.cssText='width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;';
-    cell.appendChild(img); track.appendChild(cell); }); }
-  build(); build();
-  const SPEED=0.6; let x=0, drag=false, startX=0, base=0, setW=0;
-  function getW(){ const c=track.querySelectorAll('div'); return c.length? (c[0].offsetWidth+4)*PHOTOS.length : 0; }
-  function clamp(){ if(!setW) return; while(x<=-setW) x+=setW; while(x>0) x-=setW; }
-  function tick(){ if(!drag) x-=SPEED; clamp(); track.style.transform=`translateX(${x}px)`; requestAnimationFrame(tick); }
-  outer.addEventListener('mousedown',e=>{ drag=true; startX=e.clientX; base=x; outer.style.cursor='grabbing'; e.preventDefault(); e.stopPropagation(); });
-  document.addEventListener('mouseup',()=>{ drag=false; outer.style.cursor='grab'; });
-  document.addEventListener('mousemove',e=>{ if(!drag)return; x=base+(e.clientX-startX); clamp(); });
-  let cy=0;
-  outer.addEventListener('touchstart',e=>{ startX=e.touches[0].clientX; cy=e.touches[0].clientY; base=x; },{passive:true});
-  outer.addEventListener('touchmove',e=>{ const dx=Math.abs(e.touches[0].clientX-startX), dy=Math.abs(e.touches[0].clientY-cy);
-    if(dx<dy) return; drag=true; x=base+(e.touches[0].clientX-startX); clamp(); },{passive:true});
-  document.addEventListener('touchend',()=>{ drag=false; });
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    setW=getW();
-    /* x wraps every setW pixels, so the track needs one set plus a viewport of
-       slack behind it; long galleries already clear that with two copies. */
-    let copies=2;
-    while(setW && (copies-1)*setW < window.innerWidth*1.2 && copies<6){ build(); copies++; }
-    x=-setW; tick();
-  }));
-}
 render();
 </script>
 </body>
