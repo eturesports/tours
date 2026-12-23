@@ -43,10 +43,16 @@ header .t{font-family:var(--disp);font-weight:700;text-transform:uppercase;lette
 
 label.fld{display:block;margin-bottom:1rem;}
 label.fld > span{display:block;font-size:.75rem;font-weight:500;color:var(--g3);margin-bottom:.35rem;}
-input[type=text]{width:100%;font-family:var(--sans);font-size:.9375rem;font-weight:300;color:var(--dk);
-  background:var(--ow);border:1px solid transparent;border-radius:14px;padding:.7rem .9rem;transition:border-color .2s;}
-input[type=text]:focus{outline:none;border-color:var(--red);background:var(--w);}
+input[type=text],input[type=number],input[type=date]{width:100%;font-family:var(--sans);font-size:.9375rem;
+  font-weight:300;color:var(--dk);background:var(--ow);border:1px solid transparent;border-radius:14px;
+  padding:.7rem .9rem;transition:border-color .2s;-webkit-appearance:none;appearance:none;}
+input[type=text]:focus,input[type=number]:focus,input[type=date]:focus{outline:none;border-color:var(--red);background:var(--w);}
+/* Safari gives date fields an inner height of their own and iOS a centred value. */
+input[type=date]{min-height:2.75rem;line-height:1.3;text-align:left;}
+input[type=date]::-webkit-date-and-time-value{text-align:left;}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer;}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.rowN{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:.75rem;margin-top:.75rem;}
 
 .opts{display:flex;flex-wrap:wrap;gap:.5rem;}
 .opt{position:relative;}
@@ -170,22 +176,34 @@ input[type=text]:focus{outline:none;border-color:var(--red);background:var(--w);
       </div>
 
       <div class="card">
-        <h2>Price</h2>
-        <p class="hint">Replaces the &ldquo;how pricing works&rdquo; explanation with the agreed figure.</p>
+        <h2>Price &amp; group</h2>
+        <p class="hint">Replaces the &ldquo;how pricing works&rdquo; explanation with the agreed figure,
+        the size of the group and the dates of the tour.</p>
         <div class="row2">
-          <label class="fld" style="margin-bottom:0"><span>Final price</span>
+          <label class="fld" style="margin-bottom:0"><span>Total cost per person</span>
             <input type="text" id="price" placeholder="&euro;2,400" autocomplete="off"></label>
           <label class="fld" style="margin-bottom:0"><span>What it covers</span>
             <input type="text" id="priceNote" placeholder="Per player" autocomplete="off"></label>
         </div>
+        <div class="rowN">
+          <label class="fld" style="margin-bottom:0"><span>People</span>
+            <input type="number" id="people" min="1" max="999" step="1" placeholder="26" autocomplete="off"></label>
+          <label class="fld" style="margin-bottom:0"><span>Arrival</span>
+            <input type="date" id="from"></label>
+          <label class="fld" style="margin-bottom:0"><span>Departure</span>
+            <input type="date" id="to"></label>
+        </div>
+        <p class="hint" id="tripNote" style="margin:.7rem 0 0;"></p>
       </div>
     </div>
 
     <div>
       <div class="card">
         <h2>Route</h2>
-        <p class="hint">Pick the stops in the order the group will visit them.</p>
+        <p class="hint">Tick the stops in the order the group will visit them &mdash; that order
+        is the one the deck shows. To move a stop, untick it and tick it again last.</p>
         <div class="opts" id="cityOpts"></div>
+        <p class="hint" id="routeNote" style="margin:.8rem 0 0;"></p>
       </div>
 
       <div class="card">
@@ -251,7 +269,8 @@ const HOTELS = [
 ];
 
 const $ = id => document.getElementById(id);
-const state = { team:'', slug:'', logo:'', price:'', priceNote:'', cities:[], hotels:[] };
+const state = { team:'', slug:'', logo:'', price:'', priceNote:'',
+                people:'', from:'', to:'', cities:[], hotels:[] };
 let slugEdited = false;
 
 /* Addresses have to survive being read down a phone, so accents and
@@ -278,7 +297,9 @@ document.addEventListener('change', e => {
   else state[k] = state[k].filter(x => x !== v);
   render();
 });
-['team','price','priceNote'].forEach(k => $(k).addEventListener('input', () => { state[k] = $(k).value.trim(); render(); }));
+['team','price','priceNote','people'].forEach(k => $(k).addEventListener('input', () => { state[k] = $(k).value.trim(); render(); }));
+/* Dates fire on change rather than input, so a half-typed year never counts. */
+['from','to'].forEach(k => $(k).addEventListener('change', () => { state[k] = $(k).value; render(); }));
 /* The address follows the team name until it is typed in by hand. */
 $('team').addEventListener('input', () => {
   if(!slugEdited){ state.slug = slugify(state.team); $('slug').value = state.slug; }
@@ -349,11 +370,24 @@ function encode(cfg){
   let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
   return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
+/* Nights come from the dates rather than being typed, so the deck and the
+   panel can never disagree about the length of the trip. */
+function nightsBetween(from, to){
+  if(!from || !to) return null;
+  const a = Date.parse(from + 'T00:00:00Z'), b = Date.parse(to + 'T00:00:00Z');
+  if(isNaN(a) || isNaN(b)) return null;
+  const n = Math.round((b - a) / 86400000);
+  return n > 0 ? n : null;
+}
 function config(){
   const cfg = { team: state.team };
   if(state.logo) cfg.logo = state.logo;
   if(state.price) cfg.price = state.price;
   if(state.priceNote) cfg.priceNote = state.priceNote;
+  const people = parseInt(state.people, 10);
+  if(people > 0) cfg.people = people;
+  if(state.from) cfg.from = state.from;
+  if(state.to) cfg.to = state.to;
   if(state.cities.length) cfg.cities = state.cities;
   if(state.hotels.length) cfg.hotels = state.hotels;
   return cfg;
@@ -366,6 +400,18 @@ function render(){
     const i = state.cities.indexOf(opt.querySelector('input').value);
     opt.querySelector('.ord').textContent = i < 0 ? '' : (i + 1) + '. ';
   });
+  $('routeNote').textContent = state.cities.join(' \u2192 ');
+
+  /* Departure can never precede arrival, so the picker itself refuses it. */
+  $('to').min = state.from || '';
+  const nights = nightsBetween(state.from, state.to);
+  const bits = [];
+  const ppl = parseInt(state.people, 10);
+  if(ppl > 0) bits.push(ppl + (ppl === 1 ? ' person' : ' people'));
+  if(nights) bits.push(nights + (nights === 1 ? ' night' : ' nights'));
+  $('tripNote').textContent = state.from && state.to && !nights
+    ? 'Departure has to fall after arrival.'
+    : bits.join(' \u00b7 ');
 
   const ready = !!state.team;
   let url = '';
@@ -421,9 +467,10 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 }));
 
 $('reset').addEventListener('click', () => {
-  Object.assign(state, { team:'', slug:'', logo:'', price:'', priceNote:'', cities:[], hotels:[] });
+  Object.assign(state, { team:'', slug:'', logo:'', price:'', priceNote:'',
+                         people:'', from:'', to:'', cities:[], hotels:[] });
   slugEdited = false;
-  ['team','slug','price','priceNote'].forEach(k => $(k).value = '');
+  ['team','slug','price','priceNote','people','from','to'].forEach(k => $(k).value = '');
   document.querySelectorAll('.opt input').forEach(i => i.checked = false);
   $('file').value = ''; $('ph').innerHTML = '<em>No logo</em>'; $('clearLogo').hidden = true;
   render();
@@ -523,11 +570,14 @@ async function loadIntoForm(slug){
   const cfg = await r.json();
   Object.assign(state, {
     team: cfg.team || '', slug, logo: cfg.logo || '', price: cfg.price || '',
-    priceNote: cfg.priceNote || '', cities: cfg.cities || [], hotels: cfg.hotels || [],
+    priceNote: cfg.priceNote || '',
+    people: cfg.people ? String(cfg.people) : '', from: cfg.from || '', to: cfg.to || '',
+    cities: cfg.cities || [], hotels: cfg.hotels || [],
   });
   slugEdited = true;
   $('team').value = state.team; $('slug').value = state.slug;
   $('price').value = state.price; $('priceNote').value = state.priceNote;
+  $('people').value = state.people; $('from').value = state.from; $('to').value = state.to;
   document.querySelectorAll('.opt input').forEach(i => {
     i.checked = state[i.dataset.k].includes(i.value);
   });

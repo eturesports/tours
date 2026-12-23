@@ -91,8 +91,9 @@ ficheros de `proposals/`.
 ## El constructor sin sesión — `builder.html`
 
 Antes, cada propuesta se montaba duplicando el deck en una carpeta y editándola a
-mano. Ahora se abre **`/builder.html`**, se rellenan cuatro cosas —equipo y escudo,
-precio final, hoteles y ruta— y sale un enlace. No se sube nada ni se despliega
+mano. Ahora se abre **`/builder.html`**, se rellenan unas pocas cosas —equipo y
+escudo, coste por persona, número de personas, fechas, hoteles y ruta— y sale un
+enlace. No se sube nada ni se despliega
 nada: la propuesta entera viaja dentro del enlace.
 
 Hay dos formas de entregarla, y el constructor da las dos:
@@ -120,11 +121,22 @@ Qué cambia con una propuesta:
 
 | Sección | Con `PROPOSAL` |
 |---|---|
-| Portada | escudo junto al logo de ETURE, nombre del equipo en el titular y la ruta en el antetítulo |
+| Portada | escudo junto al logo de ETURE, nombre del equipo en el titular, la ruta en el antetítulo y, debajo, fechas · noches · personas |
 | Destinations | pasa a *Your Route*: las paradas elegidas, numeradas en el orden de viaje |
 | Accommodation | solo los hoteles marcados, y la rejilla se ajusta a cuántos son |
-| How Pricing Works | pasa a *Your Price* con la cifra acordada |
+| How Pricing Works | pasa a *Your Price* con el coste por persona, el tamaño del grupo, las noches y las fechas |
 | Contact | bloque «Prepared for» con escudo y nombre |
+
+Las noches no se escriben: salen de las dos fechas, y las calculan igual el panel y
+el deck, así que no pueden discrepar. Las fechas se guardan como `YYYY-MM-DD` y se
+leen a mano —`Date.parse` las clavaría a medianoche UTC y restaría un día al oeste
+de Greenwich—. Una salida que no sea posterior a la llegada no es un rango: el
+selector del panel la rechaza y el deck, si le llega por un enlace editado a mano,
+muestra solo la fecha de llegada.
+
+El orden de las paradas es el orden en que se marcan, no el orden en que están
+puestas en el panel: cada chip lleva su número y debajo se ve la ruta entera. Para
+mover una parada se desmarca y se vuelve a marcar, y pasa al final.
 
 El escudo se mete en el enlace, así que `builder.html` lo reduce en un canvas hasta
 que cabe: prueba 192, 160, 128 y 104 px y se queda con el primero que baja de 9.000

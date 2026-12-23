@@ -13,7 +13,10 @@ Un fichero por cliente. El nombre del fichero es la dirección web:
   "team": "Minnesota State University",
   "logo": "data:image/webp;base64,…",
   "price": "€2,400",
-  "priceNote": "Per player · 8 nights",
+  "priceNote": "Per player · full board",
+  "people": 26,
+  "from": "2027-02-13",
+  "to": "2027-02-21",
   "cities": ["Barcelona", "Vinaròs", "Valencia"],
   "hotels": ["peniscola", "reydonjaime"]
 }
@@ -23,7 +26,9 @@ Un fichero por cliente. El nombre del fichero es la dirección web:
 |---|---|---|
 | `team` | sí | sin él, la dirección muestra el catálogo general |
 | `logo` | no | data URI; lo genera el constructor al reducir el escudo |
-| `price` / `priceNote` | no | si falta el precio, la sección sigue siendo *How Pricing Works* |
+| `price` / `priceNote` | no | coste total por persona; si falta, la sección sigue siendo *How Pricing Works* |
+| `people` | no | número de personas del grupo |
+| `from` / `to` | no | fechas `YYYY-MM-DD`; las noches se calculan solas. Si `to` no es posterior a `from`, solo se muestra la llegada |
 | `cities` | no | **en orden de viaje**; sin él, Destinations no cambia |
 | `hotels` | no | los `id` de `HOTELS` en `index.html`: `saler`, `reydonjaime`, `peniscola`, `acuazul` |
 

@@ -846,6 +846,7 @@ body.resolving .deck, body.resolving .hud, body.resolving .nav-switch, body.reso
     <p class="body" style="max-width:640px;">Fully customised football tours for universities, clubs and academies.
     Competitive fixtures against Spanish opposition, the ETURE FC training base on the Mediterranean
     and a cultural programme built around your group.</p>
+    <p class="lbl" id="coverFacts" hidden style="margin-top:1.5rem;letter-spacing:.06em;"></p>
     <p class="sig" style="margin-top:1.8rem;">In the Heart of the Mediterranean</p>
   </div>
 </section>
@@ -1594,6 +1595,33 @@ buildHotels();
 /* ── PROPOSAL BRANDING ──────────────────────────────
    Cover, price and contact are the three places a proposal differs from the
    catalogue beyond its route and hotels. */
+/* Dates are stored as plain YYYY-MM-DD, so they are read apart by hand:
+   Date.parse would pin them to UTC midnight and shift a day westwards. */
+function tripDates(from, to){
+  const MONTHS = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+  const part = d => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
+    return m ? { y:+m[1], m:+m[2] - 1, d:+m[3] } : null;
+  };
+  const a = part(from);
+  let b = part(to);
+  if(!a) return { label:'', nights:null };
+  /* A departure that does not fall after the arrival is no range at all \u2014 a
+     hand-edited link can carry one, so only the arrival date is shown. */
+  let nights = null;
+  if(b){
+    const n = Math.round((Date.UTC(b.y,b.m,b.d) - Date.UTC(a.y,a.m,a.d)) / 86400000);
+    if(n > 0) nights = n; else b = null;
+  }
+  let label;
+  if(!b) label = `${a.d} ${MONTHS[a.m]} ${a.y}`;
+  else if(a.y === b.y && a.m === b.m) label = `${a.d}\u2013${b.d} ${MONTHS[a.m]} ${a.y}`;
+  else if(a.y === b.y) label = `${a.d} ${MONTHS[a.m]} \u2013 ${b.d} ${MONTHS[b.m]} ${a.y}`;
+  else label = `${a.d} ${MONTHS[a.m]} ${a.y} \u2013 ${b.d} ${MONTHS[b.m]} ${b.y}`;
+  return { label, nights };
+}
+
 function applyBranding(){
   if(!PROPOSAL) return;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1617,13 +1645,39 @@ function applyBranding(){
                        : 'clamp(26px,4.4vw,58px)';
   title.innerHTML = `${team}<br><span class="rd">Spain Tour</span>`;
 
-  if(PROPOSAL.price){
-    document.getElementById('priceTitle').innerHTML = 'Your <span class="rd">Price</span>';
+  const trip = tripDates(PROPOSAL.from, PROPOSAL.to);
+  const people = Number(PROPOSAL.people) > 0 ? Math.round(Number(PROPOSAL.people)) : null;
+
+  /* The cover carries the two facts a reader checks first: when, and how many. */
+  const facts = document.getElementById('coverFacts');
+  if(facts){
+    const bits = [];
+    if(trip.label) bits.push(trip.label);
+    if(trip.nights) bits.push(trip.nights + (trip.nights === 1 ? ' night' : ' nights'));
+    if(people) bits.push(people + (people === 1 ? ' traveller' : ' travellers'));
+    facts.textContent = bits.join(' \u00b7 ');
+    facts.hidden = !bits.length;
+  }
+
+  if(PROPOSAL.price || people || trip.label){
+    /* The heading only changes once there is a figure to put under it. */
+    if(PROPOSAL.price){
+      document.getElementById('priceTitle').innerHTML = 'Your <span class="rd">Price</span>';
+    }
+    const stat = (n, l) => `<div><span class="bignum" style="font-size:clamp(22px,2.6vw,38px);">${n}</span>
+      <p class="bignum-lb" style="margin-top:.15rem;">${l}</p></div>`;
+    const stats = [];
+    if(people) stats.push(stat(String(people).padStart(2,'0'), people === 1 ? 'Traveller' : 'Travellers'));
+    if(trip.nights) stats.push(stat(String(trip.nights).padStart(2,'0'), trip.nights === 1 ? 'Night' : 'Nights'));
     document.getElementById('priceLead').innerHTML = `
-      <p class="lbl" style="color:var(--g2);margin-top:.8rem;">${esc(PROPOSAL.priceNote || 'Per player')}</p>
-      <p class="bignum" style="margin:.1rem 0 .4rem;">${esc(PROPOSAL.price)}</p>
-      <p class="body lt2">Quoted for your group and broken down line by line, so you can see exactly
-      what each element costs before you commit.</p>`;
+      ${PROPOSAL.price ? `
+      <p class="lbl" style="color:var(--g2);margin-top:.8rem;">${esc(PROPOSAL.priceNote || 'Per person')}</p>
+      <p class="bignum" style="margin:.1rem 0 .4rem;">${esc(PROPOSAL.price)}</p>` : ''}
+      ${stats.length ? `<div style="display:flex;gap:clamp(20px,3vw,44px);flex-wrap:wrap;margin:.9rem 0 .2rem;">${stats.join('')}</div>` : ''}
+      ${trip.label ? `<p class="lbl" style="color:var(--g2);margin-top:1.1rem;">Tour dates</p>
+      <p class="h-mid" style="font-size:clamp(17px,1.9vw,24px);margin-top:.15rem;">${esc(trip.label)}</p>` : ''}
+      <p class="body lt2" style="margin-top:.9rem;">Quoted for your group and broken down line by line, so you can see
+      exactly what each element costs before you commit.</p>`;
   }
 
   const client = document.getElementById('clientBlock');
