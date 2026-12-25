@@ -63,7 +63,8 @@ pestañas:
   —`tours.eturesports.com/minnesota`— está viva al instante.
 - **Catalogue** — la portada y los contactos, que son de ETURE y no de ningún
   cliente. Lo que se guarda ahí sale en el catálogo general **y en todas las
-  propuestas publicadas a la vez**.
+  propuestas publicadas a la vez**. Una propuesta suelta puede pisarlos desde su
+  propia tarjeta, *Cover & contact for this client*.
 
 ### Editar una propuesta
 
@@ -87,6 +88,22 @@ publica sigue estando en la plataforma; el borrador es solo la comodidad.
 
 El listado de publicadas muestra cuándo se tocó cada una, marca en rojo la que
 está abierta y lleva **Edit**, **Open** y **Delete**.
+
+### Portada y contactos de un cliente
+
+La tarjeta **Cover & contact for this client** tiene los mismos campos que la
+pestaña *Catalogue*, pero guardados en la propuesta. Todos opcionales: vacío
+hereda lo general, y el gris de cada caja **es** ese valor heredado, así que se
+ve lo que se estaría reemplazando antes de escribir. El título de la tarjeta
+cuenta cuántos hay puestos, y *Clear them all* los quita de golpe.
+
+Título y segunda línea vacíos siguen siendo el nombre del cliente sobre *Spain
+Tour*, que es lo que ya hacía una propuesta; sólo lo escrito ahí los cambia.
+
+La foto es la única que necesita **publicar**: se sube con el guardado y se
+queda en `proposals/covers/`, y en la propuesta sólo vive su dirección — así el
+enlace instantáneo no carga con 400 KB de base64. Al reemplazarla o al borrar la
+propuesta, la anterior se borra. El resto de campos sí viajan dentro del enlace.
 
 ### Cómo está montado
 
@@ -142,8 +159,18 @@ ficheros de `proposals/`.
 
 ### Portada y contactos — `api/site.js`
 
-Un solo registro en `site/settings.json`, leído por **todas** las direcciones que
-contesta el deck:
+Tres capas, cada una pisando sólo lo que de verdad trae:
+
+1. el **`index.html`**, que ya lleva un catálogo entero escrito;
+2. los **ajustes guardados**, que son de ETURE y llegan a todas las direcciones;
+3. la **propuesta**, para el cliente que necesita otra cosa.
+
+Un campo vacío cae a la capa de abajo, así que nadie tiene que repetir lo que no
+cambia, y si la lectura falla se pierden las ediciones, no la página. La línea de
+arriba y el titular son la excepción: una propuesta escribe los suyos y ganan a
+los generales, y sólo lo escrito para ese cliente les gana a ellos.
+
+La capa de en medio es un solo registro en `site/settings.json`:
 
 ```json
 {
@@ -155,11 +182,8 @@ contesta el deck:
 ```
 
 Guardar **reemplaza el registro entero**: el panel devuelve siempre todos los
-campos que cargó, así que un campo que falta es uno que se vació. Un campo vacío
-se deja fuera del deck —el `index.html` ya trae el catálogo completo escrito, y
-los ajustes solo pisan lo que se rellenó—, de modo que si la lectura falla o no
-hay nada guardado la página sale exactamente como se publicó. En una propuesta, el
-nombre y el escudo del cliente siguen mandando sobre el título de la portada.
+campos que cargó, así que un campo que falta es uno que se vació. La propuesta
+usa esta misma forma bajo `cover` y `contact` en su propio JSON.
 
 La foto nueva se encoge en el navegador a 1920px y se manda como *data URL*; el
 servidor la guarda como imagen de verdad en `site/cover-<marca>.jpg` y en los

@@ -1661,23 +1661,37 @@ function buildHotels(){
 }
 buildHotels();
 
-/* ── SITE SETTINGS ───────────────────────────────────
-   The cover photograph and the contact block are ETURE's own, so they are
-   edited once in the panel and stored for every address this page answers on.
-   The markup already holds a complete catalogue; settings only ever overwrite
-   the parts that were actually filled in, so a missing or failed read leaves
-   the page exactly as it shipped. */
+/* ── COVER & CONTACT ─────────────────────────────────
+   Three layers, each covering only what it actually sets. The markup already
+   holds a complete catalogue, so it is the floor. Over it go the stored
+   catalogue settings, which are ETURE's own and reach every address this page
+   answers on. Over those goes the proposal, for the one client who needs
+   something else. An empty field falls through to the layer below, so nothing
+   has to repeat what it does not change — and a failed read costs the edits
+   rather than the page. */
 const SITE_KEY = 'eture.site';
 let SITE = null;
 
-function applySite(){
-  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const rows = document.getElementById('contactRows');
-  const c = (SITE && SITE.contact) || {};
-  const v = document.getElementById('coverPhoto');
+/* Only a field with something in it counts as set: in the panel an empty box
+   means "whatever the layer below says", not "leave this blank". */
+function layer(){
+  const out = {};
+  for(const o of arguments) for(const k in (o || {})){
+    const v = o[k];
+    if(v !== null && v !== undefined && String(v).trim() !== '') out[k] = v;
+  }
+  return out;
+}
 
-  /* Contacts are drawn from the stored values over the ones in the markup, so
-     the same code runs whether or not anything has ever been saved. */
+function applyShell(){
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const cover   = layer(SITE && SITE.cover,   PROPOSAL && PROPOSAL.cover);
+  const contact = layer(SITE && SITE.contact, PROPOSAL && PROPOSAL.contact);
+  const set = (id, text) => { const el = document.getElementById(id); if(el && text) el.textContent = text; };
+
+  /* Contacts are drawn over the ones written into the markup, so the same code
+     runs whether or not anything has ever been saved. */
+  const rows = document.getElementById('contactRows');
   if(rows){
     const d = rows.dataset;
     const line = (label, text, href) => !text ? '' : `
@@ -1685,8 +1699,8 @@ function applySite(){
       <p class="h-mid" style="font-size:clamp(16px,1.7vw,22px);">${href
         ? `<a href="${esc(href)}" style="color:${href.startsWith('tel:') ? 'var(--dk)' : 'var(--red-l)'};text-decoration:none;">${esc(text)}</a>`
         : esc(text)}</p></div>`;
-    const general = c.general || d.general, tours = c.tours || d.tours,
-          phone   = c.phone   || d.phone,   offices = c.offices || d.offices;
+    const general = contact.general || d.general, tours = contact.tours || d.tours,
+          phone   = contact.phone   || d.phone,   offices = contact.offices || d.offices;
     rows.innerHTML =
       line('General', general, general && `mailto:${general}`) +
       line('Tours',   tours,   tours   && `mailto:${tours}`) +
@@ -1694,21 +1708,38 @@ function applySite(){
       line('Phone',   phone,   phone   && `tel:${String(phone).replace(/[^+0-9]/g,'')}`) +
       line('Offices', offices, '');
   }
-
-  const set = (id, text) => { const el = document.getElementById(id); if(el && text) el.textContent = text; };
-  if(c.lead) set('contactLead', c.lead);
+  set('contactLead', contact.lead);
   const cta = document.getElementById('contactCta');
-  if(cta && c.formUrl) cta.href = c.formUrl;
+  if(cta && contact.formUrl) cta.href = contact.formUrl;
 
-  const cover = (SITE && SITE.cover) || {};
-  if(v && cover.image){ v.src = cover.image; v.removeAttribute('srcset'); }
-  set('coverKick', cover.kick);
+  const photo = document.getElementById('coverPhoto');
+  if(photo && cover.image){ photo.src = cover.image; photo.removeAttribute('srcset'); }
   set('coverLead', cover.lead);
   set('coverSig',  cover.sig);
-  if(cover.title || cover.accent){
-    const t = document.getElementById('coverTitle');
-    if(t) t.innerHTML = `${esc(cover.title || '')}${cover.accent
-      ? `<br><span class="rd">${esc(cover.accent)}</span>` : ''}`;
+
+  /* The line above the title and the headline do not simply layer: a proposal
+     writes its client's own, which has to beat the catalogue's, and only
+     something typed for this client beats that. So they are read from the
+     proposal's own fields rather than from the merged ones. */
+  const own = layer(PROPOSAL && PROPOSAL.cover);
+  const kick = own.kick || (PROPOSAL
+    ? 'Tour Proposal' + (PROPOSAL.cities && PROPOSAL.cities.length ? ' \u00b7 ' + PROPOSAL.cities.join(' \u00b7 ') : '')
+    : cover.kick);
+  set('coverKick', kick);
+
+  const title = document.getElementById('coverTitle');
+  let head = null, tail = '';
+  if(own.title || own.accent){ head = String(own.title || ''); tail = String(own.accent || ''); }
+  else if(PROPOSAL){ head = PROPOSAL.team; tail = 'Spain Tour'; }
+  else if(cover.title || cover.accent){ head = String(cover.title || ''); tail = String(cover.accent || ''); }
+  if(title && head !== null){
+    /* Club names run from "PDA" to "Players Development Academy", so the
+       headline steps down a size or two rather than overflowing the slide. */
+    const n = Math.max(head.length, tail.length);
+    title.style.fontSize = n <= 14 ? 'clamp(42px,8vw,116px)'
+                         : n <= 24 ? 'clamp(34px,6vw,82px)'
+                         : 'clamp(26px,4.4vw,58px)';
+    title.innerHTML = esc(head) + (tail ? `<br><span class="rd">${esc(tail)}</span>` : '');
   }
 }
 
@@ -1760,17 +1791,6 @@ function applyBranding(){
         <img src="${PROPOSAL.logo}" alt="${team}" style="height:clamp(54px,7vw,96px);width:auto;object-fit:contain;">
       </span>`);
   }
-  document.getElementById('coverKick').textContent =
-    'Tour Proposal' + (PROPOSAL.cities && PROPOSAL.cities.length ? ' \u00b7 ' + PROPOSAL.cities.join(' \u00b7 ') : '');
-  /* Club names run from "PDA" to "Players Development Academy", so the cover
-     headline steps down a size or two rather than overflowing the slide. */
-  const title = document.getElementById('coverTitle');
-  const n = PROPOSAL.team.length;
-  title.style.fontSize = n <= 14 ? 'clamp(42px,8vw,116px)'
-                       : n <= 24 ? 'clamp(34px,6vw,82px)'
-                       : 'clamp(26px,4.4vw,58px)';
-  title.innerHTML = `${team}<br><span class="rd">Spain Tour</span>`;
-
   const trip = tripDates(PROPOSAL.from, PROPOSAL.to);
   const people = Number(PROPOSAL.people) > 0 ? Math.round(Number(PROPOSAL.people)) : null;
 
@@ -1822,7 +1842,7 @@ function applyBranding(){
    which is shorter than the swap would be visible for. */
 (function(){
   try { SITE = JSON.parse(sessionStorage.getItem(SITE_KEY) || 'null'); } catch(e) { SITE = null; }
-  applySite();
+  applyShell();
   applyBranding();
 
   const held = !SITE && !SLUG;
@@ -1837,7 +1857,7 @@ function applyBranding(){
       if(!st || typeof st !== 'object') return;
       SITE = st;
       try { sessionStorage.setItem(SITE_KEY, JSON.stringify(st)); } catch(e) { /* private mode */ }
-      applySite();
+      applyShell();
       applyBranding();
     })
     .catch(e => console.warn('Catalogue settings could not be read; showing the ones in the page.', e))
@@ -1870,7 +1890,7 @@ if(SLUG){
     .then(cfg => {
       if(cfg && cfg.team){
         PROPOSAL = cfg;
-        buildDestinations(); buildHotels(); applyBranding();
+        buildDestinations(); buildHotels(); applyShell(); applyBranding();
       }
     })
     .catch(e => console.warn('No stored proposal for this address; showing the catalogue.', e))
